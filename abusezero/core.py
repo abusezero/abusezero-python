@@ -124,9 +124,9 @@ def _unknown_kind(value: Any, variants: list, root: dict) -> bool:
 
 
 def _validate(value: Any, schema: dict, root: dict | None = None, response: bool = False, strict: bool = False, variant: bool = False) -> None:
-    # Within v1, responses can gain new values for codes and enums, new kinds of an object and new fields. A response
-    # keeps checking each object's own type and, inside a union, the fields that select a variant. A request may leave
-    # out a field that has a default.
+    # Within v1, responses can gain new values for codes and enums, new kinds of an object and new fields, and a response
+    # missing a field is still returned. A response keeps checking the types of the fields it has, each object's own type
+    # and, inside a union, the fields that select a variant. A request may leave out a field that has a default.
     root = root or schema
     if '$ref' in schema:
         return _validate(value, _resolve(schema, root), root, response, strict, variant)
@@ -153,7 +153,7 @@ def _validate(value: Any, schema: dict, root: dict | None = None, response: bool
     if isinstance(value, dict):
         properties = schema.get('properties', {})
         for k in schema.get('required', []):
-            if k not in value and (response or not isinstance(_resolve(properties.get(k), root), dict) or 'default' not in _resolve(properties.get(k), root)):
+            if k not in value and not response and (not isinstance(_resolve(properties.get(k), root), dict) or 'default' not in _resolve(properties.get(k), root)):
                 raise ValueError('A required field is missing.')
         for k, v in value.items():
             if 'propertyNames' in schema: _validate(k, schema['propertyNames'], root, response)

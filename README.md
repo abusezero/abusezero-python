@@ -42,7 +42,7 @@ def evaluate_and_grant(client: AbuseZero, claim_id: str, email: str,
     return result
 ```
 
-Create the client once at worker startup, reuse it across requests and close it at shutdown. Call this helper from your authenticated handler with your own stored claim ID, authenticated user email and transactional grant function. The grant function must be idempotent for that claim ID. The helper reports `granted` only after the grant function succeeds; if reporting fails afterward, retry with the same claim ID and keys. On `deny`, don't grant the benefit. A skipped result is neither allow nor deny, including when its reason is new to your application.
+Create the client once at worker startup, reuse it across requests and close it at shutdown. Call this helper from your authenticated handler with your own stored claim ID, authenticated user email and transactional grant function. The grant function must be idempotent for that claim ID. The helper reports `granted` only after the grant function succeeds; if reporting fails afterward, retry with the same claim ID and keys. On `deny`, don't grant the benefit. A skipped evaluation is neither allow nor deny, including when its reason is new to your application.
 
 ## Clients and credentials
 
@@ -65,7 +65,7 @@ async def list_benefits(client: AsyncAbuseZero):
     return await client.benefits({"limit": 20})
 ```
 
-Management operations need an OAuth access token, from a sign-in or a machine client. An API key alone can't perform them. The selected workspace and the approving member's permissions still apply. Some actions act for one member or follow what that member may do, such as notifications, support tickets and changes to members, and need that member's own sign-in; API keys and machine clients get `MEMBER_SIGN_IN_REQUIRED` for them. See [Actions that need a member's own sign-in](https://docs.abusezero.com/docs/api-reference/authentication#actions-that-need-a-members-own-sign-in).
+Management operations need an OAuth access token, from a sign-in or a machine client. An API key alone can't perform them. The selected workspace and the approving member's permissions still apply. Some actions act for one member or follow what that member may do, such as notifications, support tickets and changes to members, and need that member's own sign-in; API keys and machine clients get `MEMBER_SIGN_IN_REQUIRED` for them. See [Actions that need a member's own sign-in](https://docs.abusezero.com/docs/api-reference/authentication?utm_source=pypi&utm_medium=package#actions-that-need-a-members-own-sign-in).
 
 Async methods support task cancellation. The synchronous client also works inside an async application, but use `AsyncAbuseZero` to avoid blocking its event loop. Pass an HTTPX transport with `transport=` to configure a proxy or a test service. The client owns and closes it. Custom synchronous transports must honor the request timeout; the built-in transport cancels requests when the total budget ends.
 
@@ -92,15 +92,15 @@ def receive(raw_body: bytes, headers: dict[str, str], current_secret: str, previ
 
 Catch `AbuseZeroError`. Its fields are `code`, `status`, `request_id`, `retryable` and `docs_url`. `status` is the HTTP status, or `0` for `TRANSPORT_ERROR` and `DEADLINE_EXCEEDED`, which have no response. The SDK raises these before sending a request, each with a 4xx status: `CREDENTIAL_REQUIRED`, `INVALID_KEY`, `INVALID_TOKEN`, `WORKSPACE_REQUIRED`, `INVALID_WORKSPACE`, `OAUTH_REQUIRED`, `INVALID_IDEMPOTENCY_KEY` and `INVALID_REQUEST`. `INVALID_RESPONSE` means a response couldn't be read.
 
-Set `outage` to `throw`, `allow` or `deny`. The default is `throw`. Only evaluation calls can return `source: local_outage`; other operations raise an error. Rate limits always remain errors. Skipped responses remain skips, including unknown skip reasons.
+Set `outage` to `throw`, `allow` or `deny`. The default is `throw`. Only `evaluate` can return `source: local_outage`; other operations, dry-run evaluations included, raise an error. Rate limits always remain errors. Skipped evaluations stay skipped, including those with a reason that's new to your application.
 
-Within `v1`, responses can gain new fields and new values for codes and enums. The SDK returns them unchanged, so handle a value your code doesn't recognize as a generic case.
+Within `v1`, responses can gain new fields and new values for codes and enums. The SDK returns them unchanged, so handle a value your code doesn't recognize as a generic case. A response that arrives without a field is still returned, so use `.get()` for any field your code can work without. `evaluate` and `dry_run_evaluation` are stricter: an evaluation that wasn't skipped always has a `result` of `allow` or `deny`, or the call raises `INVALID_RESPONSE`.
 
 Calls make at most three attempts. Network errors, retryable API errors and HTTP 429, 502, 503 and 504 are retried. `Retry-After` sets the minimum wait. Every attempt uses identical serialized input and the same idempotency key. The entire call, including waits, has one budget: 1.8 seconds for `evaluate` and 5 seconds for other calls, dry runs included. An events long poll adds 5 seconds to its requested wait. The server's own operation deadline can be shorter.
 
 ## Methods and pagination
 
-Every public server operation has a method. Pass input fields in the method's input and path fields separately in `path`. Mutation methods require an idempotency key. [`API.md`](https://github.com/abusezero/abusezero-python/blob/main/API.md) lists every method; see the [AbuseZero REST API reference](https://docs.abusezero.com/docs/api-reference) for each operation's fields.
+Every public server operation has a method. Pass input fields in the method's input and path fields separately in `path`. Mutation methods require an idempotency key. [`API.md`](https://github.com/abusezero/abusezero-python/blob/main/API.md) lists every method; see the [AbuseZero REST API reference](https://docs.abusezero.com/docs/api-reference?utm_source=pypi&utm_medium=package) for each operation's fields.
 
 List methods accept `cursor` and `limit` where documented. Process the returned `data`, then pass the returned `next_cursor` to the same method until it is null. Keep IDs and cursors as strings. Send null only when the field allows it; omitting a field leaves it absent.
 
@@ -125,18 +125,28 @@ def evaluate_with_identifiers(client: AbuseZero, claim_id: str, email: str,
 
 `incoming_request(method, url, headers)` takes the incoming HTTP method, absolute URL and headers, and removes credential headers before you include the request in an evaluation. It doesn't infer a trusted client IP; use your application's trusted proxy configuration for that.
 
-`create_phone_hash(secret=, key_version=, e164=)` needs a number in E.164 format. `create_custom_identifier(secret=, key_version=, key=, value=)` needs a [registered](https://docs.abusezero.com/docs/api-reference/custom-identifiers#register-a-custom-identifier) identifier key. Both return the public API's hash objects. Use the same secret and `key_version` everywhere the same value should match. See [Send identifiers](https://docs.abusezero.com/docs/guides/send-identifiers).
+`create_phone_hash(secret=, key_version=, e164=)` needs a number in E.164 format. `create_custom_identifier(secret=, key_version=, key=, value=)` needs a [registered](https://docs.abusezero.com/docs/api-reference/custom-identifiers?utm_source=pypi&utm_medium=package#register-a-custom-identifier) identifier key. Both return the public API's hash objects. Use the same secret and `key_version` everywhere the same value should match. See [Send identifiers](https://docs.abusezero.com/docs/guides/send-identifiers?utm_source=pypi&utm_medium=package).
 
 ## Frameworks and browser protection
 
 The Django and FastAPI examples are in [`examples/frameworks.md`](https://github.com/abusezero/abusezero-python/blob/main/examples/frameworks.md); no framework dependency is required.
 
-For browser protection, add the [standalone browser script](https://docs.abusezero.com/docs/tools/browser-sdk#standalone-browser-script) to your page and pass its device token to your server. Send the token unchanged in the evaluation input as `identifiers.device_token`. This SDK is the only package to install. See [Set up browser protection](https://docs.abusezero.com/docs/guides/set-up-browser-protection).
+For browser protection, add the [standalone browser script](https://docs.abusezero.com/docs/tools/browser-sdk?utm_source=pypi&utm_medium=package#standalone-browser-script) to your page and pass its device token to your server. Send the token unchanged in the evaluation input as `identifiers.device_token`. This SDK is the only package to install. See [Set up browser protection](https://docs.abusezero.com/docs/guides/set-up-browser-protection?utm_source=pypi&utm_medium=package).
 
 ## API origin and TLS
 
 The default API origin is `https://api.abusezero.com`. Custom origins require HTTPS; HTTP is accepted only for explicit loopback testing. Built-in transports verify TLS and refuse redirects. Custom transports are responsible for equivalent behavior. Never log credentials or raw authenticated requests.
 
+## Upgrade to 0.2.0
+
+Money fields work in every supported currency. Amounts are in the currency's smallest unit, so `5000` is 50.00, and every response with an amount includes its `currency`. `buy_credits()` and `set_auto_reload()` take `amount` in place of `amount_dollars`, and `start_onboarding()` takes `credit_pack_amount`, in US cents, in place of `credit_pack_dollars`. Invoices return `total`, `amount_paid`, `amount_due` and `amount_refunded`. See the [AbuseZero REST API reference](https://docs.abusezero.com/docs/api-reference?utm_source=pypi&utm_medium=package) for every field.
+
+`set_low_credit_alert()` is removed, and so are auto-reload's `monthly_cap_dollars`, `capped` and `spent_this_month_dollars`.
+
+`skipped_evaluations()`, `get_referral_link()`, `list_referrals()` and `change_currency()` are new. `create_webhook_endpoint()` returns the endpoint's signing secret once, as `secret`.
+
+A response that arrives without a field is now returned without it, instead of raising `INVALID_RESPONSE`.
+
 ## More documentation
 
-See [authentication](https://docs.abusezero.com/docs/api-reference/authentication), [evaluation results](https://docs.abusezero.com/docs/concepts/evaluations) and [webhooks](https://docs.abusezero.com/docs/guides/receive-webhooks).
+See [authentication](https://docs.abusezero.com/docs/api-reference/authentication?utm_source=pypi&utm_medium=package), [evaluation results](https://docs.abusezero.com/docs/concepts/evaluations?utm_source=pypi&utm_medium=package) and [webhooks](https://docs.abusezero.com/docs/guides/receive-webhooks?utm_source=pypi&utm_medium=package).

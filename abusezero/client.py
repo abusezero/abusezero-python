@@ -7,7 +7,7 @@ class AbuseZero(Core):
     _public = False
 
     def workspaces(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WorkspacesListResponse:
-        "List workspaces available to this identity."
+        "List the workspaces this connection can use."
         return self._call("workspaces.list", input, path, idempotency_key)
 
     def me(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> MeGetResponse:
@@ -135,27 +135,31 @@ class AbuseZero(Core):
         return self._call("evaluations.list", input, path, idempotency_key)
 
     def evaluate(self, input: EvaluationsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> Evaluation:
-        "Evaluate a benefit claim."
+        "Evaluate a benefit claim and record it."
         return self._call("evaluations.create", input, path, idempotency_key)
 
     def evaluation_filters(self, input: EvaluationsFiltersInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsFiltersResponse:
         "Read the benefits, results and reasons found in recent evaluations."
         return self._call("evaluations.filters", input, path, idempotency_key)
 
+    def skipped_evaluations(self, input: SkippedEvaluationsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> SkippedEvaluationsListResponse:
+        "List skipped evaluations: the claims the workspace couldn't evaluate, and why."
+        return self._call("skipped-evaluations.list", input, path, idempotency_key)
+
     def get_evaluation(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsGetResponse:
         "Read an evaluation."
         return self._call("evaluations.get", input, path, idempotency_key)
 
     def evaluation_graph(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsGraphResponse:
-        "Read an evaluation association graph."
+        "Read the earlier claims linked to an evaluation."
         return self._call("evaluations.graph", input, path, idempotency_key)
 
     def evaluation_evidence(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsEvidenceResponse:
-        "Read retained evaluation evidence."
+        "Read the evidence retained for an evaluation."
         return self._call("evaluations.evidence", input, path, idempotency_key)
 
     def outcomes(self, input: OutcomesListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> OutcomesListResponse:
-        "List outcomes."
+        "List outcomes: what happened after each evaluation, newest first."
         return self._call("outcomes.list", input, path, idempotency_key)
 
     def get_outcome(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> OutcomesGetResponse:
@@ -167,15 +171,15 @@ class AbuseZero(Core):
         return self._call("outcomes.report", input, path, idempotency_key)
 
     def dry_run_evaluation(self, input: EvaluationsDryRunInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsDryRunResponseVariant0 | EvaluationsDryRunResponseVariant1:
-        "Run a dry-run evaluation without writing claim history. Completed dry-run evaluations consume usage."
+        "Run a dry-run evaluation of a claim, without writing claim history."
         return self._call("evaluations.dry_run", input, path, idempotency_key)
 
     def simulate(self, input: SimulationsSequenceInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> SimulationsSequenceResponse:
-        "Simulate a retained sequence."
+        "Run a benefit's recent claims through a policy, in order, as one sequence."
         return self._call("simulations.sequence", input, path, idempotency_key)
 
     def replay(self, input: SimulationsReplayInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> SimulationsReplayResponse:
-        "Replay retained evaluations against a saved policy."
+        "Compare recent evaluations with how a saved policy would decide them."
         return self._call("simulations.replay", input, path, idempotency_key)
 
     def benefits(self, input: BenefitsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BenefitsListResponse:
@@ -235,23 +239,23 @@ class AbuseZero(Core):
         return self._call("policies.signals", input, path, idempotency_key)
 
     def access_lists(self, input: AccessListsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsListResponse:
-        "List access lists."
+        "List allow and block list entries."
         return self._call("access-lists.list", input, path, idempotency_key)
 
     def add_access_list_entries(self, input: AccessListsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsCreateResponse:
-        "Create an access list entry."
+        "Add one or more values to an allow or block list."
         return self._call("access-lists.create", input, path, idempotency_key)
 
     def get_access_list_entry(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsGetResponse:
-        "Read an access list entry."
+        "Read a list entry."
         return self._call("access-lists.get", input, path, idempotency_key)
 
     def delete_access_list_entry(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsDeleteResponse:
-        "Permanently delete an access list entry. This cannot be reversed."
+        "Permanently delete a list entry. This cannot be reversed."
         return self._call("access-lists.delete", input, path, idempotency_key)
 
     def update_access_list_entry(self, input: AccessListsUpdateInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsUpdateResponse:
-        "Update an access list entry's list, benefits, reason or expiry."
+        "Change a list entry's list, benefits, reason or expiry."
         return self._call("access-lists.update", input, path, idempotency_key)
 
     def look_up_identifier(self, input: IdentifiersLookupInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> IdentifiersLookupResponse:
@@ -263,7 +267,7 @@ class AbuseZero(Core):
         return self._call("custom-identifiers.list", input, path, idempotency_key)
 
     def register_custom_identifier(self, input: CustomIdentifiersCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> CustomIdentifiersCreateResponse:
-        "Create a custom identifier."
+        "Register a custom identifier."
         return self._call("custom-identifiers.create", input, path, idempotency_key)
 
     def get_custom_identifier(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> CustomIdentifiersGetResponse:
@@ -275,7 +279,7 @@ class AbuseZero(Core):
         return self._call("custom-identifiers.delete", input, path, idempotency_key)
 
     def imports(self, input: ImportsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ImportsListResponse:
-        "List imports."
+        "List claim history imports, newest first."
         return self._call("imports.list", input, path, idempotency_key)
 
     def import_claim_history(self, input: ImportsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ImportsCreateResponse:
@@ -315,11 +319,11 @@ class AbuseZero(Core):
         return self._call("imports.skip_row", input, path, idempotency_key)
 
     def exports(self, input: ExportsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsListResponse:
-        "List exports."
+        "List evaluation exports."
         return self._call("exports.list", input, path, idempotency_key)
 
     def request_export(self, input: ExportsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsCreateResponse:
-        "Create an evaluation export."
+        "Request an evaluation export."
         return self._call("exports.create", input, path, idempotency_key)
 
     def get_export(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsGetResponse:
@@ -347,7 +351,7 @@ class AbuseZero(Core):
         return self._call("workspace-exports.delete", input, path, idempotency_key)
 
     def dry_run_data_deletion(self, input: DeletionsDryRunInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> DeletionsDryRunResponse:
-        "Run a dry run of user-history deletion."
+        "Show what a data deletion would remove, without deleting anything."
         return self._call("deletions.dry_run", input, path, idempotency_key)
 
     def data_deletions(self, input: DeletionsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> DeletionsListResponse:
@@ -363,7 +367,7 @@ class AbuseZero(Core):
         return self._call("deletions.get", input, path, idempotency_key)
 
     def analytics(self, input: AnalyticsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AnalyticsListResponse:
-        "Read analytics."
+        "Read daily evaluation totals."
         return self._call("analytics.list", input, path, idempotency_key)
 
     def overview(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> OverviewGetResponse:
@@ -379,7 +383,7 @@ class AbuseZero(Core):
         return self._call("analytics.denial_reasons", input, path, idempotency_key)
 
     def request_logs(self, input: RequestLogsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> RequestLogsListResponse:
-        "Read request logs."
+        "List evaluation requests, including failed ones."
         return self._call("request-logs.list", input, path, idempotency_key)
 
     def get_request_log(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> RequestLogsGetResponse:
@@ -387,11 +391,11 @@ class AbuseZero(Core):
         return self._call("request-logs.get", input, path, idempotency_key)
 
     def audit_logs(self, input: AuditLogsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AuditLogsListResponse:
-        "Read audit logs."
+        "List audit events."
         return self._call("audit-logs.list", input, path, idempotency_key)
 
     def get_audit_log(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AuditLogsGetResponse:
-        "Read an audit log."
+        "Read an audit event."
         return self._call("audit-logs.get", input, path, idempotency_key)
 
     def account_status(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccountStatusGetResponse:
@@ -407,7 +411,7 @@ class AbuseZero(Core):
         return self._call("events.list", input, path, idempotency_key)
 
     def browser_collection(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BrowserCollectionGetResponse:
-        "Read browser protection: your sites, where the script was seen, and what recent checks received."
+        "Read browser protection: your sites, where the script was seen, and what recent evaluations received."
         return self._call("browser_collection.get", input, path, idempotency_key)
 
     def update_browser_collection(self, input: BrowserCollectionUpdateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BrowserCollectionUpdateResponse:
@@ -423,7 +427,7 @@ class AbuseZero(Core):
         return self._call("webhook-endpoints.list", input, path, idempotency_key)
 
     def create_webhook_endpoint(self, input: WebhookEndpointsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WebhookEndpointsCreateResponse:
-        "Add a webhook endpoint. Its signing secret isn't in the response."
+        "Add a webhook endpoint. Its signing secret is shown once, in the response."
         return self._call("webhook-endpoints.create", input, path, idempotency_key)
 
     def get_webhook_endpoint(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WebhookEndpointsGetResponse:
@@ -490,6 +494,14 @@ class AbuseZero(Core):
         "Read credits used each day of the last 30 days."
         return self._call("billing.daily_usage", input, path, idempotency_key)
 
+    def get_referral_link(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingReferralLinkResponse:
+        "Read the workspace's referral link."
+        return self._call("billing.referral_link", input, path, idempotency_key)
+
+    def list_referrals(self, input: BillingReferralsInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingReferralsResponse:
+        "List the referrals the workspace's link brought in, with the referral bonus credits earned and owed."
+        return self._call("billing.referrals", input, path, idempotency_key)
+
     def enterprise_plans(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingEnterprisePlansResponse:
         "List the workspace's Enterprise plans and what each one adds."
         return self._call("billing.enterprise_plans", input, path, idempotency_key)
@@ -526,10 +538,6 @@ class AbuseZero(Core):
         "Get a quote for a plan or billing period change: what it costs now and at renewal. Nothing changes."
         return self._call("billing.quotes.create", input, path, idempotency_key)
 
-    def set_low_credit_alert(self, input: BillingLowCreditAlertUpdateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingLowCreditAlertUpdateResponse:
-        "Set the low-credit alert level, or clear it to be alerted by your usage pace."
-        return self._call("billing.low_credit_alert.update", input, path, idempotency_key)
-
     def choose_what_stays_active(self, input: BillingOverLimitChooseInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingOverLimitChooseResponse:
         "Choose what stays active over your plan limits: keep one benefit or member active and pause another."
         return self._call("billing.over_limit.choose", input, path, idempotency_key)
@@ -537,6 +545,10 @@ class AbuseZero(Core):
     def set_auto_reload(self, input: BillingAutoReloadUpdateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingAutoReloadUpdateResponse:
         "Set up, change or turn off auto-reload. When it's on, it charges the default payment method on its own."
         return self._call("billing.auto_reload.update", input, path, idempotency_key)
+
+    def change_currency(self, input: BillingCurrencyChangeInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingCurrencyChangeResponse:
+        "Change the workspace's currency. The plan and credit packs switch at once, and nothing is charged when it changes."
+        return self._call("billing.currency.change", input, path, idempotency_key)
 
     def buy_credits(self, input: BillingCreditsBuyInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingCreditsBuyResponse:
         "Buy credits with a saved payment method."
@@ -628,12 +640,12 @@ class AbuseZero(Core):
 class AbuseZeroPublic(Core):
     _public = True
 
-    def pricing(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicPricingResponse:
+    def pricing(self, input: PublicPricingInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicPricingResponse:
         "Read AbuseZero's plans and prices, what each plan includes and what every plan shares."
         return self._call("public.pricing", input, path, idempotency_key)
 
     def price_quote(self, input: PublicPricingQuoteInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicPricingQuoteResponse:
-        "Get the exact price of a plan for a month or a year, or of a credit pack."
+        "Get the exact price of a plan for a month or a year, a credit pack, or a plan with a credit pack."
         return self._call("public.pricing_quote", input, path, idempotency_key)
 
     def docs(self, input: PublicDocsInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicDocsResponse:
@@ -660,7 +672,7 @@ class AbuseZeroPublic(Core):
         "Read a help center article as Markdown."
         return self._call("public.help_article", input, path, idempotency_key)
 
-    def openapi(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicOpenapiResponse:
+    def openapi(self, input: PublicOpenapiInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicOpenapiResponse:
         "Read the OpenAPI document for the AbuseZero API."
         return self._call("public.openapi", input, path, idempotency_key)
 
@@ -709,7 +721,7 @@ class AbuseZeroPublic(Core):
         return self._call("public.blog_post", input, path, idempotency_key)
 
     def versions(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicVersionsResponse:
-        "Read the latest npm package version and the browser script address."
+        "Read the latest version of each SDK, the browser script address and the skill version."
         return self._call("public.versions", input, path, idempotency_key)
 
     def service_status(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicStatusResponse:
@@ -721,7 +733,7 @@ class AbuseZeroPublic(Core):
         return self._call("public.contacts", input, path, idempotency_key)
 
     def contact_sales(self, input: PublicContactSalesInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicContactSalesResponse:
-        "Send a message to AbuseZero's sales team about an Enterprise plan."
+        "Ask AbuseZero's sales team about an Enterprise plan."
         return self._call("public.contact_sales", input, path, idempotency_key)
 
     def contact_support(self, input: PublicContactSupportInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicContactSupportResponse:
@@ -739,7 +751,7 @@ class AsyncAbuseZero(AsyncCore):
     _public = False
 
     async def workspaces(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WorkspacesListResponse:
-        "List workspaces available to this identity."
+        "List the workspaces this connection can use."
         return await self._call("workspaces.list", input, path, idempotency_key)
 
     async def me(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> MeGetResponse:
@@ -867,27 +879,31 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("evaluations.list", input, path, idempotency_key)
 
     async def evaluate(self, input: EvaluationsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> Evaluation:
-        "Evaluate a benefit claim."
+        "Evaluate a benefit claim and record it."
         return await self._call("evaluations.create", input, path, idempotency_key)
 
     async def evaluation_filters(self, input: EvaluationsFiltersInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsFiltersResponse:
         "Read the benefits, results and reasons found in recent evaluations."
         return await self._call("evaluations.filters", input, path, idempotency_key)
 
+    async def skipped_evaluations(self, input: SkippedEvaluationsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> SkippedEvaluationsListResponse:
+        "List skipped evaluations: the claims the workspace couldn't evaluate, and why."
+        return await self._call("skipped-evaluations.list", input, path, idempotency_key)
+
     async def get_evaluation(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsGetResponse:
         "Read an evaluation."
         return await self._call("evaluations.get", input, path, idempotency_key)
 
     async def evaluation_graph(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsGraphResponse:
-        "Read an evaluation association graph."
+        "Read the earlier claims linked to an evaluation."
         return await self._call("evaluations.graph", input, path, idempotency_key)
 
     async def evaluation_evidence(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsEvidenceResponse:
-        "Read retained evaluation evidence."
+        "Read the evidence retained for an evaluation."
         return await self._call("evaluations.evidence", input, path, idempotency_key)
 
     async def outcomes(self, input: OutcomesListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> OutcomesListResponse:
-        "List outcomes."
+        "List outcomes: what happened after each evaluation, newest first."
         return await self._call("outcomes.list", input, path, idempotency_key)
 
     async def get_outcome(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> OutcomesGetResponse:
@@ -899,15 +915,15 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("outcomes.report", input, path, idempotency_key)
 
     async def dry_run_evaluation(self, input: EvaluationsDryRunInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsDryRunResponseVariant0 | EvaluationsDryRunResponseVariant1:
-        "Run a dry-run evaluation without writing claim history. Completed dry-run evaluations consume usage."
+        "Run a dry-run evaluation of a claim, without writing claim history."
         return await self._call("evaluations.dry_run", input, path, idempotency_key)
 
     async def simulate(self, input: SimulationsSequenceInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> SimulationsSequenceResponse:
-        "Simulate a retained sequence."
+        "Run a benefit's recent claims through a policy, in order, as one sequence."
         return await self._call("simulations.sequence", input, path, idempotency_key)
 
     async def replay(self, input: SimulationsReplayInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> SimulationsReplayResponse:
-        "Replay retained evaluations against a saved policy."
+        "Compare recent evaluations with how a saved policy would decide them."
         return await self._call("simulations.replay", input, path, idempotency_key)
 
     async def benefits(self, input: BenefitsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BenefitsListResponse:
@@ -967,23 +983,23 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("policies.signals", input, path, idempotency_key)
 
     async def access_lists(self, input: AccessListsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsListResponse:
-        "List access lists."
+        "List allow and block list entries."
         return await self._call("access-lists.list", input, path, idempotency_key)
 
     async def add_access_list_entries(self, input: AccessListsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsCreateResponse:
-        "Create an access list entry."
+        "Add one or more values to an allow or block list."
         return await self._call("access-lists.create", input, path, idempotency_key)
 
     async def get_access_list_entry(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsGetResponse:
-        "Read an access list entry."
+        "Read a list entry."
         return await self._call("access-lists.get", input, path, idempotency_key)
 
     async def delete_access_list_entry(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsDeleteResponse:
-        "Permanently delete an access list entry. This cannot be reversed."
+        "Permanently delete a list entry. This cannot be reversed."
         return await self._call("access-lists.delete", input, path, idempotency_key)
 
     async def update_access_list_entry(self, input: AccessListsUpdateInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccessListsUpdateResponse:
-        "Update an access list entry's list, benefits, reason or expiry."
+        "Change a list entry's list, benefits, reason or expiry."
         return await self._call("access-lists.update", input, path, idempotency_key)
 
     async def look_up_identifier(self, input: IdentifiersLookupInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> IdentifiersLookupResponse:
@@ -995,7 +1011,7 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("custom-identifiers.list", input, path, idempotency_key)
 
     async def register_custom_identifier(self, input: CustomIdentifiersCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> CustomIdentifiersCreateResponse:
-        "Create a custom identifier."
+        "Register a custom identifier."
         return await self._call("custom-identifiers.create", input, path, idempotency_key)
 
     async def get_custom_identifier(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> CustomIdentifiersGetResponse:
@@ -1007,7 +1023,7 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("custom-identifiers.delete", input, path, idempotency_key)
 
     async def imports(self, input: ImportsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ImportsListResponse:
-        "List imports."
+        "List claim history imports, newest first."
         return await self._call("imports.list", input, path, idempotency_key)
 
     async def import_claim_history(self, input: ImportsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ImportsCreateResponse:
@@ -1047,11 +1063,11 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("imports.skip_row", input, path, idempotency_key)
 
     async def exports(self, input: ExportsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsListResponse:
-        "List exports."
+        "List evaluation exports."
         return await self._call("exports.list", input, path, idempotency_key)
 
     async def request_export(self, input: ExportsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsCreateResponse:
-        "Create an evaluation export."
+        "Request an evaluation export."
         return await self._call("exports.create", input, path, idempotency_key)
 
     async def get_export(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsGetResponse:
@@ -1079,7 +1095,7 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("workspace-exports.delete", input, path, idempotency_key)
 
     async def dry_run_data_deletion(self, input: DeletionsDryRunInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> DeletionsDryRunResponse:
-        "Run a dry run of user-history deletion."
+        "Show what a data deletion would remove, without deleting anything."
         return await self._call("deletions.dry_run", input, path, idempotency_key)
 
     async def data_deletions(self, input: DeletionsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> DeletionsListResponse:
@@ -1095,7 +1111,7 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("deletions.get", input, path, idempotency_key)
 
     async def analytics(self, input: AnalyticsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AnalyticsListResponse:
-        "Read analytics."
+        "Read daily evaluation totals."
         return await self._call("analytics.list", input, path, idempotency_key)
 
     async def overview(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> OverviewGetResponse:
@@ -1111,7 +1127,7 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("analytics.denial_reasons", input, path, idempotency_key)
 
     async def request_logs(self, input: RequestLogsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> RequestLogsListResponse:
-        "Read request logs."
+        "List evaluation requests, including failed ones."
         return await self._call("request-logs.list", input, path, idempotency_key)
 
     async def get_request_log(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> RequestLogsGetResponse:
@@ -1119,11 +1135,11 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("request-logs.get", input, path, idempotency_key)
 
     async def audit_logs(self, input: AuditLogsListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AuditLogsListResponse:
-        "Read audit logs."
+        "List audit events."
         return await self._call("audit-logs.list", input, path, idempotency_key)
 
     async def get_audit_log(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AuditLogsGetResponse:
-        "Read an audit log."
+        "Read an audit event."
         return await self._call("audit-logs.get", input, path, idempotency_key)
 
     async def account_status(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> AccountStatusGetResponse:
@@ -1139,7 +1155,7 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("events.list", input, path, idempotency_key)
 
     async def browser_collection(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BrowserCollectionGetResponse:
-        "Read browser protection: your sites, where the script was seen, and what recent checks received."
+        "Read browser protection: your sites, where the script was seen, and what recent evaluations received."
         return await self._call("browser_collection.get", input, path, idempotency_key)
 
     async def update_browser_collection(self, input: BrowserCollectionUpdateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BrowserCollectionUpdateResponse:
@@ -1155,7 +1171,7 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("webhook-endpoints.list", input, path, idempotency_key)
 
     async def create_webhook_endpoint(self, input: WebhookEndpointsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WebhookEndpointsCreateResponse:
-        "Add a webhook endpoint. Its signing secret isn't in the response."
+        "Add a webhook endpoint. Its signing secret is shown once, in the response."
         return await self._call("webhook-endpoints.create", input, path, idempotency_key)
 
     async def get_webhook_endpoint(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WebhookEndpointsGetResponse:
@@ -1222,6 +1238,14 @@ class AsyncAbuseZero(AsyncCore):
         "Read credits used each day of the last 30 days."
         return await self._call("billing.daily_usage", input, path, idempotency_key)
 
+    async def get_referral_link(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingReferralLinkResponse:
+        "Read the workspace's referral link."
+        return await self._call("billing.referral_link", input, path, idempotency_key)
+
+    async def list_referrals(self, input: BillingReferralsInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingReferralsResponse:
+        "List the referrals the workspace's link brought in, with the referral bonus credits earned and owed."
+        return await self._call("billing.referrals", input, path, idempotency_key)
+
     async def enterprise_plans(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingEnterprisePlansResponse:
         "List the workspace's Enterprise plans and what each one adds."
         return await self._call("billing.enterprise_plans", input, path, idempotency_key)
@@ -1258,10 +1282,6 @@ class AsyncAbuseZero(AsyncCore):
         "Get a quote for a plan or billing period change: what it costs now and at renewal. Nothing changes."
         return await self._call("billing.quotes.create", input, path, idempotency_key)
 
-    async def set_low_credit_alert(self, input: BillingLowCreditAlertUpdateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingLowCreditAlertUpdateResponse:
-        "Set the low-credit alert level, or clear it to be alerted by your usage pace."
-        return await self._call("billing.low_credit_alert.update", input, path, idempotency_key)
-
     async def choose_what_stays_active(self, input: BillingOverLimitChooseInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingOverLimitChooseResponse:
         "Choose what stays active over your plan limits: keep one benefit or member active and pause another."
         return await self._call("billing.over_limit.choose", input, path, idempotency_key)
@@ -1269,6 +1289,10 @@ class AsyncAbuseZero(AsyncCore):
     async def set_auto_reload(self, input: BillingAutoReloadUpdateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingAutoReloadUpdateResponse:
         "Set up, change or turn off auto-reload. When it's on, it charges the default payment method on its own."
         return await self._call("billing.auto_reload.update", input, path, idempotency_key)
+
+    async def change_currency(self, input: BillingCurrencyChangeInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingCurrencyChangeResponse:
+        "Change the workspace's currency. The plan and credit packs switch at once, and nothing is charged when it changes."
+        return await self._call("billing.currency.change", input, path, idempotency_key)
 
     async def buy_credits(self, input: BillingCreditsBuyInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> BillingCreditsBuyResponse:
         "Buy credits with a saved payment method."
@@ -1360,12 +1384,12 @@ class AsyncAbuseZero(AsyncCore):
 class AsyncAbuseZeroPublic(AsyncCore):
     _public = True
 
-    async def pricing(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicPricingResponse:
+    async def pricing(self, input: PublicPricingInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicPricingResponse:
         "Read AbuseZero's plans and prices, what each plan includes and what every plan shares."
         return await self._call("public.pricing", input, path, idempotency_key)
 
     async def price_quote(self, input: PublicPricingQuoteInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicPricingQuoteResponse:
-        "Get the exact price of a plan for a month or a year, or of a credit pack."
+        "Get the exact price of a plan for a month or a year, a credit pack, or a plan with a credit pack."
         return await self._call("public.pricing_quote", input, path, idempotency_key)
 
     async def docs(self, input: PublicDocsInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicDocsResponse:
@@ -1392,7 +1416,7 @@ class AsyncAbuseZeroPublic(AsyncCore):
         "Read a help center article as Markdown."
         return await self._call("public.help_article", input, path, idempotency_key)
 
-    async def openapi(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicOpenapiResponse:
+    async def openapi(self, input: PublicOpenapiInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicOpenapiResponse:
         "Read the OpenAPI document for the AbuseZero API."
         return await self._call("public.openapi", input, path, idempotency_key)
 
@@ -1441,7 +1465,7 @@ class AsyncAbuseZeroPublic(AsyncCore):
         return await self._call("public.blog_post", input, path, idempotency_key)
 
     async def versions(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicVersionsResponse:
-        "Read the latest npm package version and the browser script address."
+        "Read the latest version of each SDK, the browser script address and the skill version."
         return await self._call("public.versions", input, path, idempotency_key)
 
     async def service_status(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicStatusResponse:
@@ -1453,7 +1477,7 @@ class AsyncAbuseZeroPublic(AsyncCore):
         return await self._call("public.contacts", input, path, idempotency_key)
 
     async def contact_sales(self, input: PublicContactSalesInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicContactSalesResponse:
-        "Send a message to AbuseZero's sales team about an Enterprise plan."
+        "Ask AbuseZero's sales team about an Enterprise plan."
         return await self._call("public.contact_sales", input, path, idempotency_key)
 
     async def contact_support(self, input: PublicContactSupportInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicContactSupportResponse:
