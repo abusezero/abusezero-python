@@ -108,38 +108,65 @@ def _resolve(schema: Any, root: dict) -> Any:
     return schema
 
 
-def _unknown_kind(value: Any, variants: list, root: dict) -> bool:
-    """A response object whose variants all fix the same kind field, carrying a kind none of them knows yet."""
-    resolved = [_resolve(v, root) for v in variants]
-    if not isinstance(value, dict) or not all(isinstance(v, dict) and isinstance(v.get('properties'), dict) for v in resolved):
-        return False
-    fixed = [{k: _resolve(p, root)['const'] for k, p in v['properties'].items() if isinstance(_resolve(p, root), dict) and 'const' in _resolve(p, root)} for v in resolved]
-    objects = {f.get('object') for f in fixed}
-    if len(objects) != 1 or None in objects or value.get('object') not in objects:
-        return False
-    for key in set.intersection(*(set(f) for f in fixed)) - {'object'}:
-        if isinstance(value.get(key), str) and value[key] not in {f[key] for f in fixed}:
-            return True
-    return False
+def _fixed(schema: Any, root: dict) -> dict | None:
+    """The fixed values of an object schema's own fields, or None when the schema doesn't describe an object's fields."""
+    schema = _resolve(schema, root)
+    if not isinstance(schema, dict) or not isinstance(schema.get('properties'), dict):
+        return None
+    fields = {k: _resolve(p, root) for k, p in schema['properties'].items()}
+    return {k: p['const'] for k, p in fields.items() if isinstance(p, dict) and 'const' in p}
 
 
-def _validate(value: Any, schema: dict, root: dict | None = None, response: bool = False, strict: bool = False, variant: bool = False) -> None:
-    # Within v1, responses can gain new values for codes and enums, new kinds of an object and new fields, and a response
-    # missing a field is still returned. A response keeps checking the types of the fields it has, each object's own type
-    # and, inside a union, the fields that select a variant. A request may leave out a field that has a default.
+def _selectors(variants: list, root: dict) -> tuple[list, set]:
+    """Each variant's fixed values, and the fields every variant fixes, such as an object's type and a lookup match's kind."""
+    fixed = [_fixed(v, root) for v in variants]
+    if not fixed or any(f is None for f in fixed):
+        return [], set()
+    return fixed, set.intersection(*(set(f) for f in fixed))
+
+
+def _candidates(value: dict, fixed: list, selectors: set) -> list[int]:
+    """The variants whose fixed selector values match the ones the value carries. A missing selector rules nothing out."""
+    return [i for i, f in enumerate(fixed) if all(k not in value or value[k] == f[k] for k in selectors)]
+
+
+def _unidentified(value: Any, variants: list, root: dict) -> bool:
+    """An object no variant of a union can check, returned as it arrived: a new kind, where a field every variant fixes
+    carries a value none of them knows, or one whose missing selectors leave more than one variant. An object type that
+    arrives must still be one the variants fix."""
+    fixed, selectors = _selectors(variants, root)
+    if not isinstance(value, dict) or not selectors:
+        return False
+    if 'object' in selectors and 'object' in value and value['object'] not in [f['object'] for f in fixed]:
+        return False
+    if any(isinstance(value.get(k), str) and value[k] not in [f[k] for f in fixed] for k in selectors - {'object'}):
+        return True
+    return any(k not in value for k in selectors) and len(_candidates(value, fixed, selectors)) > 1
+
+
+def _validate(value: Any, schema: dict, root: dict | None = None, response: bool = False, strict: bool = False) -> None:
+    # Within v1, responses can gain new fields, new values for codes, enums and fixed fields, and new kinds of an object,
+    # and a response missing a field, its object type included, is still returned. The fields that arrive keep their
+    # types, patterns and ranges, and an object type that arrives must be the object's own. A union's variants are told
+    # apart by the fields every variant fixes, such as a lookup match's kind, so a known kind keeps its fields' types; an
+    # object no variant can check is returned as it arrived. A request may leave out a field that has a default.
     root = root or schema
     if '$ref' in schema:
-        return _validate(value, _resolve(schema, root), root, response, strict, variant)
+        return _validate(value, _resolve(schema, root), root, response, strict)
     variants = schema.get('anyOf', schema.get('oneOf'))
     if variants:
+        fixed, selectors = _selectors(variants, root) if response and isinstance(value, dict) else ([], set())
+        candidates = _candidates(value, fixed, selectors) if selectors else range(len(variants))
         matches_count = 0
-        for option in variants:
+        for i, option in enumerate(variants):
+            if i not in candidates:
+                continue
             try:
-                _validate(value, option, root, response, strict, True)
+                _validate(value, option, root, response, strict)
                 matches_count += 1
             except (ValueError, TypeError):
                 pass
-        if matches_count == 0 and not (response and _unknown_kind(value, variants, root)) or 'oneOf' in schema and not response and matches_count > 1:
+        if matches_count == 0 and not (response and _unidentified(value, variants, root)) or 'oneOf' in schema and not response and matches_count > 1:
             raise ValueError('The value does not match the request schema.')
         if matches_count == 0:
             return
@@ -159,9 +186,11 @@ def _validate(value: Any, schema: dict, root: dict | None = None, response: bool
             if 'propertyNames' in schema: _validate(k, schema['propertyNames'], root, response)
             child = properties.get(k, schema.get('additionalProperties', {}))
             if child is False:
+                if response:
+                    continue
                 raise ValueError('The request contains an unknown field.')
             if isinstance(child, dict):
-                _validate(v, child, root, response, k == 'object' or variant)
+                _validate(v, child, root, response, k == 'object')
     if isinstance(value, list):
         if len(value) < schema.get('minItems', 0) or len(value) > schema.get('maxItems', math.inf):
             raise ValueError('The list has an invalid length.')
@@ -177,7 +206,55 @@ def _validate(value: Any, schema: dict, root: dict | None = None, response: bool
             raise ValueError('The number is outside the permitted range.')
 
 
-class Base:
+_SERIALIZE = "AbuseZero clients can't be copied or pickled. Create a new client instead."
+
+
+class _Credential:
+    """The key or access token. It prints redacted, and copying or pickling it is refused."""
+    __slots__ = ('_value',)
+
+    def __init__(self, value):
+        self._value = value
+
+    def reveal(self):
+        return self._value
+
+    def __repr__(self):
+        return '<credential>'
+
+    __str__ = __repr__
+
+    def __reduce_ex__(self, protocol):
+        raise TypeError(_SERIALIZE)
+
+    def __copy__(self):
+        raise TypeError(_SERIALIZE)
+
+    def __deepcopy__(self, memo):
+        raise TypeError(_SERIALIZE)
+
+
+class _Sealed:
+    """Clients print as <AbuseZero>, and copying or pickling one is refused, so a credential can't leave through either."""
+    def __repr__(self):
+        return '<AbuseZero>'
+
+    __str__ = __repr__
+
+    def __reduce_ex__(self, protocol):
+        raise TypeError(_SERIALIZE)
+
+    def __getstate__(self):
+        raise TypeError(_SERIALIZE)
+
+    def __copy__(self):
+        raise TypeError(_SERIALIZE)
+
+    def __deepcopy__(self, memo):
+        raise TypeError(_SERIALIZE)
+
+
+class Base(_Sealed):
     _public = False
 
     def __init__(self, *, key: str | None = None, access_token: str | None = None, workspace: str | None = None, outage: str = 'throw', agent: str | None = None, base_url: str = 'https://api.abusezero.com', transport=None):
@@ -196,7 +273,7 @@ class Base:
         parsed = urlsplit(base_url)
         if (parsed.scheme != 'https' and not (parsed.scheme == 'http' and parsed.hostname in ('localhost', '127.0.0.1', '::1'))) or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ('', '/'):
             raise ValueError('Use an HTTPS API origin, or HTTP on loopback for local testing.')
-        self._credential, self._workspace, self._outage = key or access_token, workspace, outage
+        self._credential, self._workspace, self._outage = _Credential(key or access_token), workspace, outage
         self._key, self._base, self._transport = bool(key), base_url.rstrip('/'), transport
         self._agent = ''.join(c for c in (agent or '') if ' ' <= c <= '~')[:512]
 
@@ -228,7 +305,7 @@ class Base:
             raise AbuseZeroError('INVALID_REQUEST', 'Check the request against the API schema.', 422) from None
         headers = {'Accept': 'application/json'}
         if not self._public:
-            headers['Authorization'] = 'Bearer ' + self._credential
+            headers['Authorization'] = 'Bearer ' + self._credential.reveal()
             if self._workspace: headers['AbuseZero-Workspace'] = self._workspace
             if self._agent: headers['AbuseZero-Agent'] = self._agent
         if idempotency_key: headers['Idempotency-Key'] = idempotency_key

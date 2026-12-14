@@ -135,7 +135,19 @@ For browser protection, add the [standalone browser script](https://docs.abuseze
 
 ## API origin and TLS
 
-The default API origin is `https://api.abusezero.com`. Custom origins require HTTPS; HTTP is accepted only for explicit loopback testing. Built-in transports verify TLS and refuse redirects. Custom transports are responsible for equivalent behavior. Never log credentials or raw authenticated requests.
+The default API origin is `https://api.abusezero.com`. Custom origins require HTTPS; HTTP is accepted only for explicit loopback testing. Built-in transports verify TLS and refuse redirects. Custom transports are responsible for equivalent behavior. Never log credentials or raw authenticated requests. Clients print as `<AbuseZero>`, and copying or pickling one raises `TypeError`, so a key or access token can't leave through a log or a saved object.
+
+## Upgrade to 0.3.0
+
+Type names in `abusezero.models` spell initialisms in capitals, as PEP 8 recommends: `Api` becomes `API`, `Csv` becomes `CSV`, `Openapi` becomes `OpenAPI` and `TaxId` becomes `TaxID`. For example, `APIKeysCreateInput` replaces `ApiKeysCreateInput`. The old names are removed. Method names don't change.
+
+`set_auto_reload()` takes `usage_percent`, `75`, `80` or `90`, in place of `threshold`. Left out, it's `75` when you turn auto-reload on. `usage()` and `set_auto_reload()` return `usage_percent` in place of `threshold`.
+
+Clients print as `<AbuseZero>`, and `copy`, `deepcopy` and `pickle` raise `TypeError` instead of copying the credential. Create a new client instead of copying or pickling one.
+
+A response with a new value in a field that used to have only one, such as a lookup match's `days`, is now returned instead of raising `INVALID_RESPONSE`.
+
+An evaluation's `inputs` can now say `expired`. `price_quote()`, `start_onboarding()` and `onboarding_status()` return `agent_setup_bonus_credits`, credit history has the `agent_setup_bonus` activity, and `preview_enterprise_plan_code()` returns the plan's `ends_at`. `request_export()` and `resend_webhook_delivery()` can be called without input.
 
 ## Upgrade to 0.2.0
 

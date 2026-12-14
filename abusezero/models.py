@@ -34,7 +34,7 @@ PublicPricingQuoteResponseBreakdownCreditPackVariant0 = TypedDict("PublicPricing
 
 PublicPricingQuoteResponseBreakdown = TypedDict("PublicPricingQuoteResponseBreakdown", {"plan": Required[PublicPricingQuoteResponseBreakdownPlanVariant0 | None], "credit_pack": Required[PublicPricingQuoteResponseBreakdownCreditPackVariant0 | None]}, total=False)
 
-PublicPricingQuoteResponse = TypedDict("PublicPricingQuoteResponse", {"object": Required[Literal["price_quote"]], "plan": Required[Literal["payg", "pro", "scale"]], "interval": Required[Literal["month", "year"] | None], "currency": Required[str], "currencies": Required[list[str]], "amount": Required[int], "credits": Required[int], "bonus_credits": Required[int], "total_credits": Required[int], "breakdown": Required[PublicPricingQuoteResponseBreakdown]}, total=False)
+PublicPricingQuoteResponse = TypedDict("PublicPricingQuoteResponse", {"object": Required[Literal["price_quote"]], "plan": Required[Literal["payg", "pro", "scale"]], "interval": Required[Literal["month", "year"] | None], "currency": Required[str], "currencies": Required[list[str]], "amount": Required[int], "credits": Required[int], "bonus_credits": Required[int], "total_credits": Required[int], "agent_setup_bonus_credits": Required[int], "breakdown": Required[PublicPricingQuoteResponseBreakdown]}, total=False)
 
 PublicDocsInput = TypedDict("PublicDocsInput", {"cursor": NotRequired[str], "limit": NotRequired[int]}, total=False)
 
@@ -64,9 +64,9 @@ PublicHelpSearchResponse = TypedDict("PublicHelpSearchResponse", {"object": Requ
 
 PublicHelpArticleResponse = TypedDict("PublicHelpArticleResponse", {"object": Required[Literal["help_article"]], "path": Required[str], "title": Required[str], "description": Required[str | None], "url": Required[str], "updated_at": Required[str], "markdown": Required[str]}, total=False)
 
-PublicOpenapiInput = TypedDict("PublicOpenapiInput", {"tag": NotRequired[Literal["workspace", "credentials", "members", "evaluations", "benefits", "policies", "identifiers", "transfer", "deletion", "monitoring", "browser", "webhooks", "observation", "public", "billing", "account", "support"]], "path": NotRequired[str]}, total=False)
+PublicOpenAPIInput = TypedDict("PublicOpenAPIInput", {"tag": NotRequired[Literal["workspace", "credentials", "members", "evaluations", "benefits", "policies", "identifiers", "transfer", "deletion", "monitoring", "browser", "webhooks", "observation", "public", "billing", "account", "support"]], "path": NotRequired[str]}, total=False)
 
-PublicOpenapiResponse = TypedDict("PublicOpenapiResponse", {"object": Required[Literal["openapi"]], "version": Required[str], "document": Required[dict[str, Any]]}, total=False)
+PublicOpenAPIResponse = TypedDict("PublicOpenAPIResponse", {"object": Required[Literal["openapi"]], "version": Required[str], "document": Required[dict[str, Any]]}, total=False)
 
 PublicActionsResponseDataItem = TypedDict("PublicActionsResponseDataItem", {"object": Required[Literal["action"]], "id": Required[str], "summary": Required[str], "method": Required[str], "path": Required[str], "scope": Required[str], "sign_in": Required[bool], "mcp_tool": Required[str | None], "cli_command": Required[str | None], "mutation": Required[bool], "destructive": Required[bool]}, total=False)
 
@@ -150,13 +150,13 @@ PublicContactSupportResponse = TypedDict("PublicContactSupportResponse", {"objec
 
 PublicOnboardingStartInput = TypedDict("PublicOnboardingStartInput", {"workspace_name": Required[str], "plan": Required[Literal["payg", "pro", "scale"]], "interval": NotRequired[Literal["month", "year"]], "credit_pack_amount": NotRequired[int]}, total=False)
 
-PublicOnboardingStartResponse = TypedDict("PublicOnboardingStartResponse", {"object": Required[Literal["onboarding_session"]], "id": Required[str], "approval_url": Required[str], "secret": Required[str], "expires_at": Required[str], "workspace_name": Required[str], "plan": Required[Literal["payg", "pro", "scale"]], "interval": Required[Literal["month", "year"] | None], "currency": Required[str], "credit_pack_amount": Required[int | None], "amount": Required[int]}, total=False)
+PublicOnboardingStartResponse = TypedDict("PublicOnboardingStartResponse", {"object": Required[Literal["onboarding_session"]], "id": Required[str], "approval_url": Required[str], "secret": Required[str], "expires_at": Required[str], "workspace_name": Required[str], "plan": Required[Literal["payg", "pro", "scale"]], "interval": Required[Literal["month", "year"] | None], "currency": Required[str], "credit_pack_amount": Required[int | None], "amount": Required[int], "agent_setup_bonus_credits": Required[int]}, total=False)
 
 PublicOnboardingStatusInput = TypedDict("PublicOnboardingStatusInput", {"secret": Required[str], "wait": NotRequired[int]}, total=False)
 
 PublicOnboardingStatusResponseSignInVariant0 = TypedDict("PublicOnboardingStatusResponseSignInVariant0", {"token_endpoint": Required[str], "grant_type": Required[str], "client_id": Required[str]}, total=False)
 
-PublicOnboardingStatusResponse = TypedDict("PublicOnboardingStatusResponse", {"object": Required[Literal["onboarding_session"]], "id": Required[str], "status": Required[Literal["waiting", "declined", "expired", "ready", "collected"]], "expires_at": Required[str], "workspace": Required[str | None], "sign_in": Required[PublicOnboardingStatusResponseSignInVariant0 | None]}, total=False)
+PublicOnboardingStatusResponse = TypedDict("PublicOnboardingStatusResponse", {"object": Required[Literal["onboarding_session"]], "id": Required[str], "status": Required[Literal["waiting", "declined", "expired", "ready", "collected"]], "expires_at": Required[str], "workspace": Required[str | None], "agent_setup_bonus_credits": Required[int | None], "sign_in": Required[PublicOnboardingStatusResponseSignInVariant0 | None]}, total=False)
 
 WorkspacesListResponseDataItem = TypedDict("WorkspacesListResponseDataItem", {"object": Required[str]}, total=False)
 
@@ -166,37 +166,37 @@ MeGetResponsePersonVariant0 = TypedDict("MeGetResponsePersonVariant0", {"name": 
 
 MeGetResponseAppVariant0 = TypedDict("MeGetResponseAppVariant0", {"id": Required[str], "name": Required[str | None]}, total=False)
 
-MeGetResponseApiKeyVariant0 = TypedDict("MeGetResponseApiKeyVariant0", {"id": Required[str], "name": Required[str | None], "type": Required[Literal["secret", "restricted"]]}, total=False)
+MeGetResponseAPIKeyVariant0 = TypedDict("MeGetResponseAPIKeyVariant0", {"id": Required[str], "name": Required[str | None], "type": Required[Literal["secret", "restricted"]]}, total=False)
 
 MeGetResponseMachineClientVariant0 = TypedDict("MeGetResponseMachineClientVariant0", {"id": Required[str], "name": Required[str | None]}, total=False)
 
 MeGetResponseWorkspaceVariant0 = TypedDict("MeGetResponseWorkspaceVariant0", {"id": Required[str], "name": Required[str | None]}, total=False)
 
-MeGetResponse = TypedDict("MeGetResponse", {"object": Required[Literal["connection"]], "credential": Required[Literal["oauth", "machine_client", "api_key"]], "person": Required[MeGetResponsePersonVariant0 | None], "app": Required[MeGetResponseAppVariant0 | None], "api_key": Required[MeGetResponseApiKeyVariant0 | None], "machine_client": Required[MeGetResponseMachineClientVariant0 | None], "workspace": Required[MeGetResponseWorkspaceVariant0 | None], "role": Required[Literal["owner", "admin", "developer", "viewer"] | None], "permissions": Required[list[Literal["manage", "publish", "keys", "reveal", "export", "members", "delete"]]], "scopes": Required[list[Literal["operations:general", "operations:configuration", "operations:management"]]]}, total=False)
+MeGetResponse = TypedDict("MeGetResponse", {"object": Required[Literal["connection"]], "credential": Required[Literal["oauth", "machine_client", "api_key"]], "person": Required[MeGetResponsePersonVariant0 | None], "app": Required[MeGetResponseAppVariant0 | None], "api_key": Required[MeGetResponseAPIKeyVariant0 | None], "machine_client": Required[MeGetResponseMachineClientVariant0 | None], "workspace": Required[MeGetResponseWorkspaceVariant0 | None], "role": Required[Literal["owner", "admin", "developer", "viewer"] | None], "permissions": Required[list[Literal["manage", "publish", "keys", "reveal", "export", "members", "delete"]]], "scopes": Required[list[Literal["operations:general", "operations:configuration", "operations:management"]]]}, total=False)
 
-ApiKeysListInput = TypedDict("ApiKeysListInput", {"cursor": NotRequired[str], "limit": NotRequired[int]}, total=False)
+APIKeysListInput = TypedDict("APIKeysListInput", {"cursor": NotRequired[str], "limit": NotRequired[int]}, total=False)
 
-ApiKeysListResponseDataItem = TypedDict("ApiKeysListResponseDataItem", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None]}, total=False)
+APIKeysListResponseDataItem = TypedDict("APIKeysListResponseDataItem", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None]}, total=False)
 
-ApiKeysListResponse = TypedDict("ApiKeysListResponse", {"object": Required[Literal["list"]], "data": Required[list[ApiKeysListResponseDataItem]], "next_cursor": Required[str | None]}, total=False)
+APIKeysListResponse = TypedDict("APIKeysListResponse", {"object": Required[Literal["list"]], "data": Required[list[APIKeysListResponseDataItem]], "next_cursor": Required[str | None]}, total=False)
 
-ApiKeysCreateInput = TypedDict("ApiKeysCreateInput", {"name": Required[str], "type": Required[Literal["secret", "restricted"]], "scopes": NotRequired[list[Literal["operations:general", "operations:configuration", "operations:management", "observations:create"]]], "expires_in_days": NotRequired[int | None]}, total=False)
+APIKeysCreateInput = TypedDict("APIKeysCreateInput", {"name": Required[str], "type": Required[Literal["secret", "restricted"]], "scopes": NotRequired[list[Literal["operations:general", "operations:configuration", "operations:management", "observations:create"]]], "expires_in_days": NotRequired[int | None]}, total=False)
 
-ApiKeysCreateResponse = TypedDict("ApiKeysCreateResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None], "secret": Required[str]}, total=False)
+APIKeysCreateResponse = TypedDict("APIKeysCreateResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None], "secret": Required[str]}, total=False)
 
-ApiKeysUpdateInput = TypedDict("ApiKeysUpdateInput", {"name": NotRequired[str], "scopes": NotRequired[list[Literal["operations:general", "operations:configuration", "operations:management", "observations:create"]]], "expires_in_days": NotRequired[int | None]}, total=False)
+APIKeysUpdateInput = TypedDict("APIKeysUpdateInput", {"name": NotRequired[str], "scopes": NotRequired[list[Literal["operations:general", "operations:configuration", "operations:management", "observations:create"]]], "expires_in_days": NotRequired[int | None]}, total=False)
 
-ApiKeysUpdateResponse = TypedDict("ApiKeysUpdateResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None]}, total=False)
+APIKeysUpdateResponse = TypedDict("APIKeysUpdateResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None]}, total=False)
 
-ApiKeysRollInput = TypedDict("ApiKeysRollInput", {"overlap_hours": Required[Literal[1] | Literal[24] | Literal[168]]}, total=False)
+APIKeysRollInput = TypedDict("APIKeysRollInput", {"overlap_hours": Required[Literal[1] | Literal[24] | Literal[168]]}, total=False)
 
-ApiKeysRollResponsePrevious = TypedDict("ApiKeysRollResponsePrevious", {"id": Required[str | None], "expires_at": Required[str | None]}, total=False)
+APIKeysRollResponsePrevious = TypedDict("APIKeysRollResponsePrevious", {"id": Required[str | None], "expires_at": Required[str | None]}, total=False)
 
-ApiKeysRollResponse = TypedDict("ApiKeysRollResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None], "secret": Required[str], "previous": Required[ApiKeysRollResponsePrevious]}, total=False)
+APIKeysRollResponse = TypedDict("APIKeysRollResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None], "secret": Required[str], "previous": Required[APIKeysRollResponsePrevious]}, total=False)
 
-ApiKeysReplacementResponse = TypedDict("ApiKeysReplacementResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None], "secret": Required[str]}, total=False)
+APIKeysReplacementResponse = TypedDict("APIKeysReplacementResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None], "secret": Required[str]}, total=False)
 
-ApiKeysRevokeResponse = TypedDict("ApiKeysRevokeResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None]}, total=False)
+APIKeysRevokeResponse = TypedDict("APIKeysRevokeResponse", {"object": Required[Literal["api_key"]], "id": Required[str], "name": Required[str], "type": Required[Literal["secret", "restricted", "publishable"]], "scopes": Required[list[str]], "prefix": Required[str | None], "last_four": Required[str | None], "value": Required[str | None], "status": Required[Literal["active", "expired", "revoked"]], "replacement_available": Required[bool], "expires_at": Required[str | None], "last_used_at": Required[str | None], "created_at": Required[str | None]}, total=False)
 
 MachineClientsListInput = TypedDict("MachineClientsListInput", {"cursor": NotRequired[str], "limit": NotRequired[int], "view": NotRequired[Literal["mine", "everyone"]]}, total=False)
 
@@ -366,7 +366,7 @@ EvaluationsGetResponseOutcome = TypedDict("EvaluationsGetResponseOutcome", {"sta
 
 EvaluationsGetResponseRisk = TypedDict("EvaluationsGetResponseRisk", {"score": Required[float | None], "band": Required[Literal["low", "elevated", "high", "not_assessed"]]}, total=False)
 
-EvaluationsGetResponseInputs = TypedDict("EvaluationsGetResponseInputs", {"email": Required[Literal["received", "missing"]], "ip": Required[Literal["received", "missing"]], "user_id": Required[Literal["received", "missing"]], "phone": Required[Literal["received", "missing"]], "payment": Required[Literal["received", "missing"]], "device": Required[Literal["received", "missing"]], "browser": Required[Literal["received", "missing"]]}, total=False)
+EvaluationsGetResponseInputs = TypedDict("EvaluationsGetResponseInputs", {"email": Required[Literal["received", "missing", "expired"]], "ip": Required[Literal["received", "missing", "expired"]], "user_id": Required[Literal["received", "missing", "expired"]], "phone": Required[Literal["received", "missing", "expired"]], "payment": Required[Literal["received", "missing", "expired"]], "device": Required[Literal["received", "missing", "expired"]], "browser": Required[Literal["received", "missing", "expired"]]}, total=False)
 
 EvaluationsGetResponsePolicy = TypedDict("EvaluationsGetResponsePolicy", {"id": Required[str | None], "version": Required[float | None]}, total=False)
 
@@ -384,7 +384,7 @@ EvaluationsEvidenceResponseRisk = TypedDict("EvaluationsEvidenceResponseRisk", {
 
 EvaluationsEvidenceResponseSignalsItem = TypedDict("EvaluationsEvidenceResponseSignalsItem", {"family": Required[Literal["identity", "device", "network", "benefit_history"]], "assessment": Required[Literal["clear", "elevated", "high", "unavailable"]]}, total=False)
 
-EvaluationsEvidenceResponseInputs = TypedDict("EvaluationsEvidenceResponseInputs", {"email": Required[Literal["received", "missing"]], "ip": Required[Literal["received", "missing"]], "user_id": Required[Literal["received", "missing"]], "phone": Required[Literal["received", "missing"]], "payment": Required[Literal["received", "missing"]], "device": Required[Literal["received", "missing"]], "browser": Required[Literal["received", "missing"]]}, total=False)
+EvaluationsEvidenceResponseInputs = TypedDict("EvaluationsEvidenceResponseInputs", {"email": Required[Literal["received", "missing", "expired"]], "ip": Required[Literal["received", "missing", "expired"]], "user_id": Required[Literal["received", "missing", "expired"]], "phone": Required[Literal["received", "missing", "expired"]], "payment": Required[Literal["received", "missing", "expired"]], "device": Required[Literal["received", "missing", "expired"]], "browser": Required[Literal["received", "missing", "expired"]]}, total=False)
 
 EvaluationsEvidenceResponsePolicy = TypedDict("EvaluationsEvidenceResponsePolicy", {"id": Required[str | None], "version": Required[float | None]}, total=False)
 
@@ -430,7 +430,7 @@ EvaluationsDryRunResponseVariant0Risk = TypedDict("EvaluationsDryRunResponseVari
 
 EvaluationsDryRunResponseVariant0ReasonVariant0 = TypedDict("EvaluationsDryRunResponseVariant0ReasonVariant0", {"code": Required[str], "message": Required[str], "rule": NotRequired[str]}, total=False)
 
-EvaluationsDryRunResponseVariant0Inputs = TypedDict("EvaluationsDryRunResponseVariant0Inputs", {"email": Required[Literal["received", "missing"]], "ip": Required[Literal["received", "missing"]], "user_id": Required[Literal["received", "missing"]], "phone": Required[Literal["received", "missing"]], "payment": Required[Literal["received", "missing"]], "device": Required[Literal["received", "missing"]], "browser": Required[Literal["received", "missing"]]}, total=False)
+EvaluationsDryRunResponseVariant0Inputs = TypedDict("EvaluationsDryRunResponseVariant0Inputs", {"email": Required[Literal["received", "missing", "expired"]], "ip": Required[Literal["received", "missing", "expired"]], "user_id": Required[Literal["received", "missing", "expired"]], "phone": Required[Literal["received", "missing", "expired"]], "payment": Required[Literal["received", "missing", "expired"]], "device": Required[Literal["received", "missing", "expired"]], "browser": Required[Literal["received", "missing", "expired"]]}, total=False)
 
 EvaluationsDryRunResponseVariant0 = TypedDict("EvaluationsDryRunResponseVariant0", {"object": Required[Literal["evaluation_dry_run"]], "dry_run": Required[Literal[True]], "result": Required[Literal["allow", "deny"]], "risk": Required[EvaluationsDryRunResponseVariant0Risk], "reason": Required[EvaluationsDryRunResponseVariant0ReasonVariant0 | None], "inputs": Required[EvaluationsDryRunResponseVariant0Inputs]}, total=False)
 
@@ -600,11 +600,11 @@ ImportsCreateInput = TypedDict("ImportsCreateInput", {"rows": Required[list[Impo
 
 ImportsCreateResponse = TypedDict("ImportsCreateResponse", {"object": Required[str]}, total=False)
 
-ImportsCsvInputPayment = TypedDict("ImportsCsvInputPayment", {"provider": Required[str], "scope": Required[str]}, total=False)
+ImportsCSVInputPayment = TypedDict("ImportsCSVInputPayment", {"provider": Required[str], "scope": Required[str]}, total=False)
 
-ImportsCsvInput = TypedDict("ImportsCsvInput", {"benefit": NotRequired[str], "time_zone": NotRequired[str], "file_name": NotRequired[str], "rows": NotRequired[int], "payment": NotRequired[ImportsCsvInputPayment], "confirm": NotRequired[bool]}, total=False)
+ImportsCSVInput = TypedDict("ImportsCSVInput", {"benefit": NotRequired[str], "time_zone": NotRequired[str], "file_name": NotRequired[str], "rows": NotRequired[int], "payment": NotRequired[ImportsCSVInputPayment], "confirm": NotRequired[bool]}, total=False)
 
-ImportsCsvResponse = TypedDict("ImportsCsvResponse", {"object": Required[str]}, total=False)
+ImportsCSVResponse = TypedDict("ImportsCSVResponse", {"object": Required[str]}, total=False)
 
 ImportsGetResponse = TypedDict("ImportsGetResponse", {"object": Required[str]}, total=False)
 
@@ -696,7 +696,7 @@ OverviewGetResponseEvaluations = TypedDict("OverviewGetResponseEvaluations", {"t
 
 OverviewGetResponsePrevious = TypedDict("OverviewGetResponsePrevious", {"total": Required[int], "allowed": Required[int], "denied": Required[int], "waiting_for_confirmation": Required[int]}, total=False)
 
-OverviewGetResponseApiRequests = TypedDict("OverviewGetResponseApiRequests", {"total": Required[int], "errors": Required[int]}, total=False)
+OverviewGetResponseAPIRequests = TypedDict("OverviewGetResponseAPIRequests", {"total": Required[int], "errors": Required[int]}, total=False)
 
 OverviewGetResponseLatestEvaluationsItemReasonVariant0 = TypedDict("OverviewGetResponseLatestEvaluationsItemReasonVariant0", {"code": Required[str], "message": Required[str]}, total=False)
 
@@ -704,7 +704,7 @@ OverviewGetResponseLatestEvaluationsItemOutcome = TypedDict("OverviewGetResponse
 
 OverviewGetResponseLatestEvaluationsItem = TypedDict("OverviewGetResponseLatestEvaluationsItem", {"object": Required[Literal["evaluation"]], "id": Required[str], "benefit": Required[str], "claim_id": Required[str], "result": Required[Literal["allow", "deny"]], "mode": Required[Literal["protect", "observe"]], "observed_result": Required[Literal["allow", "deny"] | None], "reason": Required[OverviewGetResponseLatestEvaluationsItemReasonVariant0 | None], "outcome": Required[OverviewGetResponseLatestEvaluationsItemOutcome], "policy_version": Required[float | None], "browser_data": Required[Literal["collected", "consent_declined", "not_loaded", "blocked", "timed_out", "failed", "site_not_listed", "sdk_outdated", "expired", "not_passed_on", "not_sent"] | None], "created_at": Required[str | None]}, total=False)
 
-OverviewGetResponse = TypedDict("OverviewGetResponse", {"object": Required[Literal["overview"]], "hours": Required[Literal[24]], "evaluations": Required[OverviewGetResponseEvaluations], "previous": Required[OverviewGetResponsePrevious], "api_requests": Required[OverviewGetResponseApiRequests], "last_evaluation_at": Required[str | None], "browser_issue": Required[Literal["not_passed_on", "site_not_listed", "sdk_outdated", "script_missing"] | None], "latest_evaluations": Required[list[OverviewGetResponseLatestEvaluationsItem]]}, total=False)
+OverviewGetResponse = TypedDict("OverviewGetResponse", {"object": Required[Literal["overview"]], "hours": Required[Literal[24]], "evaluations": Required[OverviewGetResponseEvaluations], "previous": Required[OverviewGetResponsePrevious], "api_requests": Required[OverviewGetResponseAPIRequests], "last_evaluation_at": Required[str | None], "browser_issue": Required[Literal["not_passed_on", "site_not_listed", "sdk_outdated", "script_missing"] | None], "latest_evaluations": Required[list[OverviewGetResponseLatestEvaluationsItem]]}, total=False)
 
 AnalyticsValueInput = TypedDict("AnalyticsValueInput", {"days": NotRequired[int], "currency": NotRequired[Literal["AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BHD", "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY", "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP", "GBP", "GEL", "GHS", "GIP", "GMD", "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR", "IQD", "IRR", "ISK", "JMD", "JOD", "JPY", "KES", "KGS", "KHR", "KMF", "KPW", "KRW", "KWD", "KYD", "KZT", "LAK", "LBP", "LKR", "LRD", "LSL", "LYD", "MAD", "MDL", "MGA", "MKD", "MMK", "MNT", "MOP", "MRU", "MUR", "MVR", "MWK", "MXN", "MYR", "MZN", "NAD", "NGN", "NIO", "NOK", "NPR", "NZD", "OMR", "PAB", "PEN", "PGK", "PHP", "PKR", "PLN", "PYG", "QAR", "RON", "RSD", "RUB", "RWF", "SAR", "SBD", "SCR", "SDG", "SEK", "SGD", "SHP", "SLE", "SOS", "SRD", "SSP", "STN", "SVC", "SYP", "SZL", "THB", "TJS", "TMT", "TND", "TOP", "TRY", "TTD", "TWD", "TZS", "UAH", "UGX", "USD", "UYU", "UZS", "VES", "VND", "VUV", "WST", "XAF", "XCD", "XCG", "XDR", "XOF", "XPF", "YER", "ZAR", "ZMW", "ZWG"]], "benefit": NotRequired[str]}, total=False)
 
@@ -752,7 +752,7 @@ AccountStatusGetResponseAutoReload = TypedDict("AccountStatusGetResponseAutoRelo
 
 AccountStatusGetResponse = TypedDict("AccountStatusGetResponse", {"object": Required[Literal["account_status"]], "workspace": Required[str], "plan": Required[AccountStatusGetResponsePlan], "credits": Required[AccountStatusGetResponseCredits], "limits": Required[AccountStatusGetResponseLimits], "auto_reload": Required[AccountStatusGetResponseAutoReload]}, total=False)
 
-IntegrationStatusGetResponseApiKeys = TypedDict("IntegrationStatusGetResponseApiKeys", {"state": Required[Literal["ok", "none", "expiring", "refused"]], "next_step": Required[str | None]}, total=False)
+IntegrationStatusGetResponseAPIKeys = TypedDict("IntegrationStatusGetResponseAPIKeys", {"state": Required[Literal["ok", "none", "expiring", "refused"]], "next_step": Required[str | None]}, total=False)
 
 IntegrationStatusGetResponseBrowserScript = TypedDict("IntegrationStatusGetResponseBrowserScript", {"state": Required[Literal["ok", "not_set_up", "not_passed_on", "site_not_listed", "sdk_outdated", "script_missing"]], "next_step": Required[str | None]}, total=False)
 
@@ -764,7 +764,7 @@ IntegrationStatusGetResponseWebhooks = TypedDict("IntegrationStatusGetResponseWe
 
 IntegrationStatusGetResponseCredits = TypedDict("IntegrationStatusGetResponseCredits", {"state": Required[Literal["ok", "low", "exhausted", "payment_overdue"]], "next_step": Required[str | None]}, total=False)
 
-IntegrationStatusGetResponse = TypedDict("IntegrationStatusGetResponse", {"object": Required[Literal["integration_status"]], "status": Required[Literal["ok", "attention"]], "api_keys": Required[IntegrationStatusGetResponseApiKeys], "browser_script": Required[IntegrationStatusGetResponseBrowserScript], "evaluations": Required[IntegrationStatusGetResponseEvaluations], "outcomes": Required[IntegrationStatusGetResponseOutcomes], "webhooks": Required[IntegrationStatusGetResponseWebhooks], "credits": Required[IntegrationStatusGetResponseCredits], "checked_at": Required[str | None]}, total=False)
+IntegrationStatusGetResponse = TypedDict("IntegrationStatusGetResponse", {"object": Required[Literal["integration_status"]], "status": Required[Literal["ok", "attention"]], "api_keys": Required[IntegrationStatusGetResponseAPIKeys], "browser_script": Required[IntegrationStatusGetResponseBrowserScript], "evaluations": Required[IntegrationStatusGetResponseEvaluations], "outcomes": Required[IntegrationStatusGetResponseOutcomes], "webhooks": Required[IntegrationStatusGetResponseWebhooks], "credits": Required[IntegrationStatusGetResponseCredits], "checked_at": Required[str | None]}, total=False)
 
 EventsListInput = TypedDict("EventsListInput", {"cursor": NotRequired[str], "limit": NotRequired[int], "wait": NotRequired[int]}, total=False)
 
@@ -896,13 +896,13 @@ BillingUsageResponseUsageAllowanceVariant0 = TypedDict("BillingUsageResponseUsag
 
 BillingUsageResponseUsage = TypedDict("BillingUsageResponseUsage", {"absolute": Required[BillingUsageResponseUsageAbsolute], "allowance": Required[BillingUsageResponseUsageAllowanceVariant0 | None]}, total=False)
 
-BillingUsageResponseAutoReload = TypedDict("BillingUsageResponseAutoReload", {"enabled": Required[bool], "threshold": Required[int | None], "amount": Required[int | None], "currency": Required[str | None], "credits_per_reload": Required[int | None]}, total=False)
+BillingUsageResponseAutoReload = TypedDict("BillingUsageResponseAutoReload", {"enabled": Required[bool], "usage_percent": Required[Literal[75, 80, 90] | None], "amount": Required[int | None], "currency": Required[str | None], "credits_per_reload": Required[int | None]}, total=False)
 
 BillingUsageResponse = TypedDict("BillingUsageResponse", {"object": Required[Literal["billing_usage"]], "credits": Required[BillingUsageResponseCredits], "usage": Required[BillingUsageResponseUsage], "auto_reload": Required[BillingUsageResponseAutoReload]}, total=False)
 
-BillingCreditHistoryInput = TypedDict("BillingCreditHistoryInput", {"cursor": NotRequired[str], "activity": NotRequired[Literal["evaluations", "webhooks", "plan_credits", "temporary_plan_credits", "enterprise_plan_credits", "purchase", "first_purchase_bonus", "survey_credits", "referral_bonus", "yearly_conversion", "expired", "ended", "replaced", "enterprise_plan_removed", "refund", "dispute", "adjustment", "bonus"]], "direction": NotRequired[Literal["added", "used"]], "days": NotRequired[Literal[7] | Literal[30] | Literal[90] | Literal[365]], "from": NotRequired[str], "to": NotRequired[str]}, total=False)
+BillingCreditHistoryInput = TypedDict("BillingCreditHistoryInput", {"cursor": NotRequired[str], "activity": NotRequired[Literal["evaluations", "webhooks", "plan_credits", "temporary_plan_credits", "enterprise_plan_credits", "purchase", "first_purchase_bonus", "survey_credits", "referral_bonus", "yearly_conversion", "expired", "ended", "replaced", "enterprise_plan_removed", "refund", "dispute", "adjustment", "bonus", "agent_setup_bonus"]], "direction": NotRequired[Literal["added", "used"]], "days": NotRequired[Literal[7] | Literal[30] | Literal[90] | Literal[365]], "from": NotRequired[str], "to": NotRequired[str]}, total=False)
 
-BillingCreditHistoryResponseDataItem = TypedDict("BillingCreditHistoryResponseDataItem", {"object": Required[Literal["credit_entry"]], "date": Required[str], "daily_total": Required[bool], "activity": Required[Literal["evaluations", "webhooks", "plan_credits", "temporary_plan_credits", "enterprise_plan_credits", "purchase", "first_purchase_bonus", "survey_credits", "referral_bonus", "yearly_conversion", "expired", "ended", "replaced", "enterprise_plan_removed", "refund", "dispute", "adjustment", "bonus"]], "sources": Required[list[Literal["plan", "temporary_plan", "enterprise_plan", "purchased", "bonus", "survey", "referral", "converted", "adjustment", "negative_balance"]]], "credits": Required[int], "plans": Required[list[str]], "enterprise_plans": Required[list[str]]}, total=False)
+BillingCreditHistoryResponseDataItem = TypedDict("BillingCreditHistoryResponseDataItem", {"object": Required[Literal["credit_entry"]], "date": Required[str], "daily_total": Required[bool], "activity": Required[Literal["evaluations", "webhooks", "plan_credits", "temporary_plan_credits", "enterprise_plan_credits", "purchase", "first_purchase_bonus", "survey_credits", "referral_bonus", "yearly_conversion", "expired", "ended", "replaced", "enterprise_plan_removed", "refund", "dispute", "adjustment", "bonus", "agent_setup_bonus"]], "sources": Required[list[Literal["plan", "temporary_plan", "enterprise_plan", "purchased", "bonus", "survey", "agent_setup_bonus", "referral", "converted", "adjustment", "negative_balance"]]], "credits": Required[int], "plans": Required[list[str]], "enterprise_plans": Required[list[str]]}, total=False)
 
 BillingCreditHistoryResponse = TypedDict("BillingCreditHistoryResponse", {"object": Required[Literal["list"]], "data": Required[list[BillingCreditHistoryResponseDataItem]], "next_cursor": Required[str | None]}, total=False)
 
@@ -928,7 +928,7 @@ BillingEnterprisePlansResponse = TypedDict("BillingEnterprisePlansResponse", {"o
 
 BillingCodesPreviewInput = TypedDict("BillingCodesPreviewInput", {"code": Required[str]}, total=False)
 
-BillingCodesPreviewResponsePlan = TypedDict("BillingCodesPreviewResponsePlan", {"name": Required[str], "description": Required[str | None], "credits": Required[int], "credit_cadence": Required[Literal["once", "month", "year"] | None], "credit_expiry": Required[Literal["never", "period_end", "days"] | None], "credit_expiry_days": Required[int | None], "team_seats": Required[int], "protected_benefits": Required[int], "custom_policies": Required[int | None], "rate": Required[int | None], "burst": Required[int | None], "concurrency": Required[int | None], "retention_days": Required[int | None], "duration_months": Required[int | None]}, total=False)
+BillingCodesPreviewResponsePlan = TypedDict("BillingCodesPreviewResponsePlan", {"name": Required[str], "description": Required[str | None], "credits": Required[int], "credit_cadence": Required[Literal["once", "month", "year"] | None], "credit_expiry": Required[Literal["never", "period_end", "days"] | None], "credit_expiry_days": Required[int | None], "team_seats": Required[int], "protected_benefits": Required[int], "custom_policies": Required[int | None], "rate": Required[int | None], "burst": Required[int | None], "concurrency": Required[int | None], "retention_days": Required[int | None], "duration_months": Required[int | None], "ends_at": Required[str | None]}, total=False)
 
 BillingCodesPreviewResponse = TypedDict("BillingCodesPreviewResponse", {"object": Required[Literal["enterprise_plan_code_preview"]], "plan": Required[BillingCodesPreviewResponsePlan]}, total=False)
 
@@ -950,21 +950,21 @@ BillingPaymentMethodsResponse = TypedDict("BillingPaymentMethodsResponse", {"obj
 
 BillingDetailsResponseAddressVariant0 = TypedDict("BillingDetailsResponseAddressVariant0", {"line1": Required[str], "line2": Required[str], "city": Required[str], "state": Required[str], "postal_code": Required[str], "country": Required[str]}, total=False)
 
-BillingDetailsResponseTaxIdVariant0 = TypedDict("BillingDetailsResponseTaxIdVariant0", {"type": Required[str], "value": Required[str]}, total=False)
+BillingDetailsResponseTaxIDVariant0 = TypedDict("BillingDetailsResponseTaxIDVariant0", {"type": Required[str], "value": Required[str]}, total=False)
 
-BillingDetailsResponse = TypedDict("BillingDetailsResponse", {"object": Required[Literal["billing_details"]], "name": Required[str], "email": Required[str], "uses_account_email": Required[bool], "address": Required[BillingDetailsResponseAddressVariant0 | None], "tax_id": Required[BillingDetailsResponseTaxIdVariant0 | None]}, total=False)
+BillingDetailsResponse = TypedDict("BillingDetailsResponse", {"object": Required[Literal["billing_details"]], "name": Required[str], "email": Required[str], "uses_account_email": Required[bool], "address": Required[BillingDetailsResponseAddressVariant0 | None], "tax_id": Required[BillingDetailsResponseTaxIDVariant0 | None]}, total=False)
 
 BillingDetailsUpdateInputAddress = TypedDict("BillingDetailsUpdateInputAddress", {"line1": Required[str], "line2": Required[str], "city": Required[str], "state": Required[str], "postal_code": Required[str], "country": Required[str | Literal[""]]}, total=False)
 
-BillingDetailsUpdateInputTaxIdVariant0 = TypedDict("BillingDetailsUpdateInputTaxIdVariant0", {"type": Required[Literal["eu_vat", "gb_vat", "us_ein", "ca_bn", "au_abn", "in_gst", "ch_vat", "no_vat", "nz_gst", "sg_gst", "ae_trn", "za_vat", "br_cnpj", "mx_rfc", "jp_cn"]], "value": Required[str]}, total=False)
+BillingDetailsUpdateInputTaxIDVariant0 = TypedDict("BillingDetailsUpdateInputTaxIDVariant0", {"type": Required[Literal["eu_vat", "gb_vat", "us_ein", "ca_bn", "au_abn", "in_gst", "ch_vat", "no_vat", "nz_gst", "sg_gst", "ae_trn", "za_vat", "br_cnpj", "mx_rfc", "jp_cn"]], "value": Required[str]}, total=False)
 
-BillingDetailsUpdateInput = TypedDict("BillingDetailsUpdateInput", {"name": Required[str], "email": Required[str | Literal[""]], "address": Required[BillingDetailsUpdateInputAddress], "tax_id": Required[BillingDetailsUpdateInputTaxIdVariant0 | None]}, total=False)
+BillingDetailsUpdateInput = TypedDict("BillingDetailsUpdateInput", {"name": Required[str], "email": Required[str | Literal[""]], "address": Required[BillingDetailsUpdateInputAddress], "tax_id": Required[BillingDetailsUpdateInputTaxIDVariant0 | None]}, total=False)
 
 BillingDetailsUpdateResponseAddressVariant0 = TypedDict("BillingDetailsUpdateResponseAddressVariant0", {"line1": Required[str], "line2": Required[str], "city": Required[str], "state": Required[str], "postal_code": Required[str], "country": Required[str]}, total=False)
 
-BillingDetailsUpdateResponseTaxIdVariant0 = TypedDict("BillingDetailsUpdateResponseTaxIdVariant0", {"type": Required[str], "value": Required[str]}, total=False)
+BillingDetailsUpdateResponseTaxIDVariant0 = TypedDict("BillingDetailsUpdateResponseTaxIDVariant0", {"type": Required[str], "value": Required[str]}, total=False)
 
-BillingDetailsUpdateResponse = TypedDict("BillingDetailsUpdateResponse", {"object": Required[Literal["billing_details"]], "name": Required[str], "email": Required[str], "uses_account_email": Required[bool], "address": Required[BillingDetailsUpdateResponseAddressVariant0 | None], "tax_id": Required[BillingDetailsUpdateResponseTaxIdVariant0 | None]}, total=False)
+BillingDetailsUpdateResponse = TypedDict("BillingDetailsUpdateResponse", {"object": Required[Literal["billing_details"]], "name": Required[str], "email": Required[str], "uses_account_email": Required[bool], "address": Required[BillingDetailsUpdateResponseAddressVariant0 | None], "tax_id": Required[BillingDetailsUpdateResponseTaxIDVariant0 | None]}, total=False)
 
 BillingPaymentsGetResponse = TypedDict("BillingPaymentsGetResponse", {"object": Required[Literal["billing_payment"]], "id": Required[str | None], "kind": Required[Literal["credit_purchase", "auto_reload", "plan_change", "invoice_payment"]], "status": Required[Literal["succeeded", "pending", "requires_action", "failed", "canceled"]], "payment_page_url": Required[str | None], "credits": Required[int | None], "bonus_credits": Required[int | None], "scheduled": Required[bool]}, total=False)
 
@@ -980,9 +980,9 @@ BillingOverLimitChooseInput = TypedDict("BillingOverLimitChooseInput", {"kind": 
 
 BillingOverLimitChooseResponse = TypedDict("BillingOverLimitChooseResponse", {"object": Required[Literal["over_limit_choice"]], "status": Required[Literal["chosen", "swapped", "unchanged"]]}, total=False)
 
-BillingAutoReloadUpdateInput = TypedDict("BillingAutoReloadUpdateInput", {"enabled": Required[bool], "threshold": Required[int | None], "amount": Required[int | None], "currency": NotRequired[str]}, total=False)
+BillingAutoReloadUpdateInput = TypedDict("BillingAutoReloadUpdateInput", {"enabled": Required[bool], "usage_percent": NotRequired[Literal[75, 80, 90] | None], "amount": Required[int | None], "currency": NotRequired[str]}, total=False)
 
-BillingAutoReloadUpdateResponse = TypedDict("BillingAutoReloadUpdateResponse", {"object": Required[Literal["auto_reload"]], "enabled": Required[bool], "threshold": Required[int | None], "amount": Required[int | None], "currency": Required[str | None], "credits_per_reload": Required[int | None]}, total=False)
+BillingAutoReloadUpdateResponse = TypedDict("BillingAutoReloadUpdateResponse", {"object": Required[Literal["auto_reload"]], "enabled": Required[bool], "usage_percent": Required[Literal[75, 80, 90] | None], "amount": Required[int | None], "currency": Required[str | None], "credits_per_reload": Required[int | None]}, total=False)
 
 BillingCurrencyChangeInput = TypedDict("BillingCurrencyChangeInput", {"currency": Required[str]}, total=False)
 

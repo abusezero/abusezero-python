@@ -14,27 +14,27 @@ class AbuseZero(Core):
         "Read who this connection acts for: the person, their role and permissions, the workspace and the granted scopes."
         return self._call("me.get", input, path, idempotency_key)
 
-    def api_keys(self, input: ApiKeysListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysListResponse:
+    def api_keys(self, input: APIKeysListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysListResponse:
         "List API keys with their type, scopes, last use and expiry. Secrets are never returned."
         return self._call("api-keys.list", input, path, idempotency_key)
 
-    def create_api_key(self, input: ApiKeysCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysCreateResponse:
+    def create_api_key(self, input: APIKeysCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysCreateResponse:
         "Create a secret or restricted key. Its secret is shown once, in the response."
         return self._call("api-keys.create", input, path, idempotency_key)
 
-    def update_api_key(self, input: ApiKeysUpdateInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysUpdateResponse:
+    def update_api_key(self, input: APIKeysUpdateInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysUpdateResponse:
         "Change an API key's name, scopes or expiry."
         return self._call("api-keys.update", input, path, idempotency_key)
 
-    def roll_api_key(self, input: ApiKeysRollInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysRollResponse:
+    def roll_api_key(self, input: APIKeysRollInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysRollResponse:
         "Roll an API key. The old key keeps working for 1 hour, 24 hours or 7 days, and the new secret is shown once."
         return self._call("api-keys.roll", input, path, idempotency_key)
 
-    def show_api_key_replacement(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysReplacementResponse:
+    def show_api_key_replacement(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysReplacementResponse:
         "Show a key's replacement once, when AbuseZero replaced the key for you."
         return self._call("api-keys.replacement", input, path, idempotency_key)
 
-    def revoke_api_key(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysRevokeResponse:
+    def revoke_api_key(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysRevokeResponse:
         "Revoke an API key. It stops working at once."
         return self._call("api-keys.revoke", input, path, idempotency_key)
 
@@ -151,7 +151,7 @@ class AbuseZero(Core):
         return self._call("evaluations.get", input, path, idempotency_key)
 
     def evaluation_graph(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsGraphResponse:
-        "Read the earlier claims linked to an evaluation."
+        "Read the other claims linked to an evaluation."
         return self._call("evaluations.graph", input, path, idempotency_key)
 
     def evaluation_evidence(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsEvidenceResponse:
@@ -286,7 +286,7 @@ class AbuseZero(Core):
         "Import claim history: benefits you granted before AbuseZero. The rows wait for review unless the request sends confirm."
         return self._call("imports.create", input, path, idempotency_key)
 
-    def create_csv_import(self, input: ImportsCsvInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ImportsCsvResponse:
+    def create_csv_import(self, input: ImportsCSVInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ImportsCSVResponse:
         "Start a claim history import from a CSV file, and get its upload link."
         return self._call("imports.csv", input, path, idempotency_key)
 
@@ -322,7 +322,7 @@ class AbuseZero(Core):
         "List evaluation exports."
         return self._call("exports.list", input, path, idempotency_key)
 
-    def request_export(self, input: ExportsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsCreateResponse:
+    def request_export(self, input: ExportsCreateInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsCreateResponse:
         "Request an evaluation export."
         return self._call("exports.create", input, path, idempotency_key)
 
@@ -474,7 +474,7 @@ class AbuseZero(Core):
         "Read a webhook delivery with its request body and attempts."
         return self._call("webhook-deliveries.get", input, path, idempotency_key)
 
-    def resend_webhook_delivery(self, input: WebhookDeliveriesResendInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WebhookDeliveriesResendResponse:
+    def resend_webhook_delivery(self, input: WebhookDeliveriesResendInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WebhookDeliveriesResendResponse:
         "Send a webhook delivery's event again, to the endpoint's current URL or the URL it was first sent to."
         return self._call("webhook-deliveries.resend", input, path, idempotency_key)
 
@@ -672,7 +672,7 @@ class AbuseZeroPublic(Core):
         "Read a help center article as Markdown."
         return self._call("public.help_article", input, path, idempotency_key)
 
-    def openapi(self, input: PublicOpenapiInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicOpenapiResponse:
+    def openapi(self, input: PublicOpenAPIInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicOpenAPIResponse:
         "Read the OpenAPI document for the AbuseZero API."
         return self._call("public.openapi", input, path, idempotency_key)
 
@@ -758,27 +758,27 @@ class AsyncAbuseZero(AsyncCore):
         "Read who this connection acts for: the person, their role and permissions, the workspace and the granted scopes."
         return await self._call("me.get", input, path, idempotency_key)
 
-    async def api_keys(self, input: ApiKeysListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysListResponse:
+    async def api_keys(self, input: APIKeysListInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysListResponse:
         "List API keys with their type, scopes, last use and expiry. Secrets are never returned."
         return await self._call("api-keys.list", input, path, idempotency_key)
 
-    async def create_api_key(self, input: ApiKeysCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysCreateResponse:
+    async def create_api_key(self, input: APIKeysCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysCreateResponse:
         "Create a secret or restricted key. Its secret is shown once, in the response."
         return await self._call("api-keys.create", input, path, idempotency_key)
 
-    async def update_api_key(self, input: ApiKeysUpdateInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysUpdateResponse:
+    async def update_api_key(self, input: APIKeysUpdateInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysUpdateResponse:
         "Change an API key's name, scopes or expiry."
         return await self._call("api-keys.update", input, path, idempotency_key)
 
-    async def roll_api_key(self, input: ApiKeysRollInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysRollResponse:
+    async def roll_api_key(self, input: APIKeysRollInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysRollResponse:
         "Roll an API key. The old key keeps working for 1 hour, 24 hours or 7 days, and the new secret is shown once."
         return await self._call("api-keys.roll", input, path, idempotency_key)
 
-    async def show_api_key_replacement(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysReplacementResponse:
+    async def show_api_key_replacement(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysReplacementResponse:
         "Show a key's replacement once, when AbuseZero replaced the key for you."
         return await self._call("api-keys.replacement", input, path, idempotency_key)
 
-    async def revoke_api_key(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApiKeysRevokeResponse:
+    async def revoke_api_key(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> APIKeysRevokeResponse:
         "Revoke an API key. It stops working at once."
         return await self._call("api-keys.revoke", input, path, idempotency_key)
 
@@ -895,7 +895,7 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("evaluations.get", input, path, idempotency_key)
 
     async def evaluation_graph(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsGraphResponse:
-        "Read the earlier claims linked to an evaluation."
+        "Read the other claims linked to an evaluation."
         return await self._call("evaluations.graph", input, path, idempotency_key)
 
     async def evaluation_evidence(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> EvaluationsEvidenceResponse:
@@ -1030,7 +1030,7 @@ class AsyncAbuseZero(AsyncCore):
         "Import claim history: benefits you granted before AbuseZero. The rows wait for review unless the request sends confirm."
         return await self._call("imports.create", input, path, idempotency_key)
 
-    async def create_csv_import(self, input: ImportsCsvInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ImportsCsvResponse:
+    async def create_csv_import(self, input: ImportsCSVInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ImportsCSVResponse:
         "Start a claim history import from a CSV file, and get its upload link."
         return await self._call("imports.csv", input, path, idempotency_key)
 
@@ -1066,7 +1066,7 @@ class AsyncAbuseZero(AsyncCore):
         "List evaluation exports."
         return await self._call("exports.list", input, path, idempotency_key)
 
-    async def request_export(self, input: ExportsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsCreateResponse:
+    async def request_export(self, input: ExportsCreateInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ExportsCreateResponse:
         "Request an evaluation export."
         return await self._call("exports.create", input, path, idempotency_key)
 
@@ -1218,7 +1218,7 @@ class AsyncAbuseZero(AsyncCore):
         "Read a webhook delivery with its request body and attempts."
         return await self._call("webhook-deliveries.get", input, path, idempotency_key)
 
-    async def resend_webhook_delivery(self, input: WebhookDeliveriesResendInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WebhookDeliveriesResendResponse:
+    async def resend_webhook_delivery(self, input: WebhookDeliveriesResendInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WebhookDeliveriesResendResponse:
         "Send a webhook delivery's event again, to the endpoint's current URL or the URL it was first sent to."
         return await self._call("webhook-deliveries.resend", input, path, idempotency_key)
 
@@ -1416,7 +1416,7 @@ class AsyncAbuseZeroPublic(AsyncCore):
         "Read a help center article as Markdown."
         return await self._call("public.help_article", input, path, idempotency_key)
 
-    async def openapi(self, input: PublicOpenapiInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicOpenapiResponse:
+    async def openapi(self, input: PublicOpenAPIInput | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> PublicOpenAPIResponse:
         "Read the OpenAPI document for the AbuseZero API."
         return await self._call("public.openapi", input, path, idempotency_key)
 
