@@ -43,11 +43,11 @@ class AbuseZero(Core):
         return self._call("machine-clients.list", input, path, idempotency_key)
 
     def create_machine_client(self, input: MachineClientsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> MachineClientsCreateResponse:
-        "Create a machine client. Its secret is shown once, in the response."
+        "Create a machine client. Its secret is returned once, in the first read after it's approved."
         return self._call("machine-clients.create", input, path, idempotency_key)
 
     def rotate_machine_client_secret(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> MachineClientsRotateSecretResponse:
-        "Rotate a machine client's secret. The old secret stops working at once, and the new one is shown once."
+        "Rotate a machine client's secret. The old secret stops working at once, and the new one is returned once, in the first read after it's approved."
         return self._call("machine-clients.rotate_secret", input, path, idempotency_key)
 
     def revoke_machine_client(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> MachineClientsRevokeResponse:
@@ -89,6 +89,10 @@ class AbuseZero(Core):
     def cancel_invitation(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> InvitationsCancelResponse:
         "Cancel a pending invitation."
         return self._call("invitations.cancel", input, path, idempotency_key)
+
+    def approval_request(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApprovalRequestsGetResponse:
+        "Read whether a person approved a request this connection made, declined it or let it expire, and what it returned."
+        return self._call("approval-requests.get", input, path, idempotency_key)
 
     def workspace_settings(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WorkspaceGetResponse:
         "Read the workspace's settings: name, icon, time zone, website, product type and data retention."
@@ -787,11 +791,11 @@ class AsyncAbuseZero(AsyncCore):
         return await self._call("machine-clients.list", input, path, idempotency_key)
 
     async def create_machine_client(self, input: MachineClientsCreateInput, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> MachineClientsCreateResponse:
-        "Create a machine client. Its secret is shown once, in the response."
+        "Create a machine client. Its secret is returned once, in the first read after it's approved."
         return await self._call("machine-clients.create", input, path, idempotency_key)
 
     async def rotate_machine_client_secret(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> MachineClientsRotateSecretResponse:
-        "Rotate a machine client's secret. The old secret stops working at once, and the new one is shown once."
+        "Rotate a machine client's secret. The old secret stops working at once, and the new one is returned once, in the first read after it's approved."
         return await self._call("machine-clients.rotate_secret", input, path, idempotency_key)
 
     async def revoke_machine_client(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> MachineClientsRevokeResponse:
@@ -833,6 +837,10 @@ class AsyncAbuseZero(AsyncCore):
     async def cancel_invitation(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> InvitationsCancelResponse:
         "Cancel a pending invitation."
         return await self._call("invitations.cancel", input, path, idempotency_key)
+
+    async def approval_request(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> ApprovalRequestsGetResponse:
+        "Read whether a person approved a request this connection made, declined it or let it expire, and what it returned."
+        return await self._call("approval-requests.get", input, path, idempotency_key)
 
     async def workspace_settings(self, input: dict[str, Any] | None = None, *, path: dict[str, str | int] | None = None, idempotency_key: str | None = None) -> WorkspaceGetResponse:
         "Read the workspace's settings: name, icon, time zone, website, product type and data retention."

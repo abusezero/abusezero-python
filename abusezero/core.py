@@ -282,7 +282,7 @@ class Base(_Sealed):
         if op['public'] != self._public:
             raise ValueError('Use the matching public or authenticated client.')
         if self._key and op['scope'] == 'operations:management':
-            raise AbuseZeroError('OAUTH_REQUIRED', 'This action needs an OAuth sign-in.', 403)
+            raise AbuseZeroError('OAUTH_REQUIRED', "This method needs an OAuth access token. An API key alone can't run it.", 403)
         if op['mutation'] and not idempotency_key or idempotency_key is not None and not re.fullmatch(r'[\x21-\x7e]{1,128}', idempotency_key):
             raise AbuseZeroError('INVALID_IDEMPOTENCY_KEY', 'Provide an idempotency key: 1–128 printable characters with no spaces.', 422)
         route, path = op['path'], path or {}

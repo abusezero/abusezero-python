@@ -52,6 +52,7 @@ Pass input fields in the method's input and path fields separately in `path`. Pu
 | `invite_member()` | `POST /v1/invitations` | — | Required | `operations:management` |
 | `resend_invitation()` | `POST /v1/invitations/{id}/resend` | id | Required | `operations:management` |
 | `cancel_invitation()` | `POST /v1/invitations/{id}/cancel` | id | Required | `operations:management` |
+| `approval_request()` | `GET /v1/approval-requests/{id}` | id | — | `operations:general` |
 | `workspace_settings()` | `GET /v1/workspace` | — | — | `operations:general` |
 | `update_workspace_settings()` | `PATCH /v1/workspace` | — | Required | `operations:configuration` |
 | `upload_workspace_icon()` | `PUT /v1/workspace/icon` | — | Required | `operations:configuration` |

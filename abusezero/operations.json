@@ -4105,14 +4105,13 @@
         },
         "scopes": {
           "minItems": 1,
-          "maxItems": 3,
+          "maxItems": 2,
           "type": "array",
           "items": {
             "type": "string",
             "enum": [
               "operations:general",
-              "operations:configuration",
-              "operations:management"
+              "operations:configuration"
             ]
           }
         }
@@ -4129,110 +4128,178 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "machine_client"
+          "const": "approval_request"
         },
         "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
           "type": [
             "string",
             "null"
           ]
         },
-        "name": {
-          "type": "string"
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
         },
-        "scopes": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
         },
-        "member": {
+        "result": {
           "anyOf": [
             {
               "type": "object",
               "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "machine_client"
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "name": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string"
                 },
-                "email": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 },
-                "role": {
+                "member": {
                   "anyOf": [
                     {
-                      "type": "string",
-                      "enum": [
-                        "owner",
-                        "admin",
-                        "developer",
-                        "viewer"
-                      ]
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "email": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "role": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "owner",
+                                "admin",
+                                "developer",
+                                "viewer"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "you": {
+                          "type": "boolean"
+                        },
+                        "former": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "email",
+                        "role",
+                        "you",
+                        "former"
+                      ],
+                      "additionalProperties": true
                     },
                     {
                       "type": "null"
                     }
                   ]
                 },
-                "you": {
-                  "type": "boolean"
+                "created_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
-                "former": {
-                  "type": "boolean"
+                "last_used_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "secret": {
+                  "type": "string"
+                },
+                "token_endpoint": {
+                  "type": "string"
+                },
+                "audience": {
+                  "type": "string"
                 }
               },
               "required": [
+                "object",
+                "id",
                 "name",
-                "email",
-                "role",
-                "you",
-                "former"
+                "scopes",
+                "member",
+                "created_at",
+                "last_used_at",
+                "token_endpoint",
+                "audience"
               ],
               "additionalProperties": true
             },
             {
               "type": "null"
             }
-          ]
-        },
-        "created_at": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "last_used_at": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "secret": {
-          "type": "string"
-        },
-        "token_endpoint": {
-          "type": "string"
-        },
-        "audience": {
-          "type": "string"
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
         "id",
-        "name",
-        "scopes",
-        "member",
-        "created_at",
-        "last_used_at",
-        "secret",
-        "token_endpoint",
-        "audience"
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -4267,22 +4334,90 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "machine_client_secret"
+          "const": "approval_request"
         },
         "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
           "type": [
             "string",
             "null"
           ]
         },
-        "secret": {
-          "type": "string"
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "machine_client_secret"
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "secret": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "object",
+                "id"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
         "id",
-        "secret"
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -4742,71 +4877,140 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "member"
+          "const": "approval_request"
         },
         "id": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "name": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "email": {
           "type": "string"
         },
-        "role": {
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "status": {
           "type": "string",
           "enum": [
-            "owner",
-            "admin",
-            "developer",
-            "viewer"
-          ]
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
         },
-        "permissions": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "invited_at": {
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
           "type": [
             "string",
             "null"
           ]
         },
-        "joined_at": {
+        "expires_at": {
           "type": [
             "string",
             "null"
           ]
         },
-        "last_sign_in_at": {
+        "completed_at": {
           "type": [
             "string",
             "null"
           ]
         },
-        "you": {
-          "type": "boolean"
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "member"
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin",
+                    "developer",
+                    "viewer"
+                  ]
+                },
+                "permissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "invited_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "joined_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "last_sign_in_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "you": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "object",
+                "id",
+                "name",
+                "email",
+                "role",
+                "permissions",
+                "invited_at",
+                "joined_at",
+                "last_sign_in_at",
+                "you"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
         "id",
-        "name",
-        "email",
-        "role",
-        "permissions",
-        "invited_at",
-        "joined_at",
-        "last_sign_in_at",
-        "you"
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -4841,23 +5045,92 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "deleted"
+          "const": "approval_request"
         },
         "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
           "type": [
             "string",
             "null"
           ]
         },
-        "deleted": {
-          "type": "boolean",
-          "const": true
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "deleted"
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "deleted": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "object",
+                "id",
+                "deleted"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
         "id",
-        "deleted"
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -5017,39 +5290,31 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "invitation"
+          "const": "approval_request"
         },
         "id": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "email": {
           "type": "string"
         },
-        "role": {
+        "action": {
           "type": "string",
-          "enum": [
-            "admin",
-            "developer",
-            "viewer"
-          ]
+          "description": "The action that was asked for, such as members.remove."
         },
-        "invited_by": {
-          "type": [
-            "string",
-            "null"
-          ]
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
         },
         "status": {
           "type": "string",
           "enum": [
-            "pending",
-            "canceled"
-          ]
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
         },
-        "created_at": {
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
           "type": [
             "string",
             "null"
@@ -5060,17 +5325,94 @@
             "string",
             "null"
           ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "invitation"
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "admin",
+                    "developer",
+                    "viewer"
+                  ]
+                },
+                "invited_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "canceled"
+                  ]
+                },
+                "created_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expires_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "object",
+                "id",
+                "email",
+                "role",
+                "invited_by",
+                "status",
+                "created_at",
+                "expires_at"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
         "id",
-        "email",
-        "role",
-        "invited_by",
+        "action",
+        "summary",
         "status",
-        "created_at",
-        "expires_at"
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -5247,6 +5589,1076 @@
         "status",
         "created_at",
         "expires_at"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "approval-requests.get": {
+    "id": "approval-requests.get",
+    "method": "GET",
+    "path": "/v1/approval-requests/{id}",
+    "paths": [
+      {
+        "name": "id",
+        "schema": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{19}$"
+        }
+      }
+    ],
+    "public": false,
+    "mutation": false,
+    "scope": "operations:general",
+    "timeout_ms": 5000,
+    "input": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "object": {
+          "type": "string",
+          "const": "approval_request"
+        },
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "machine_client"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "scopes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "member": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "email": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "role": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "owner",
+                                    "admin",
+                                    "developer",
+                                    "viewer"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "you": {
+                              "type": "boolean"
+                            },
+                            "former": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "email",
+                            "role",
+                            "you",
+                            "former"
+                          ],
+                          "additionalProperties": true
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "created_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "last_used_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "secret": {
+                      "type": "string"
+                    },
+                    "token_endpoint": {
+                      "type": "string"
+                    },
+                    "audience": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "id",
+                    "name",
+                    "scopes",
+                    "member",
+                    "created_at",
+                    "last_used_at",
+                    "token_endpoint",
+                    "audience"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "machine_client_secret"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "secret": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "id"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "member"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "admin",
+                        "developer",
+                        "viewer"
+                      ]
+                    },
+                    "permissions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "invited_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "joined_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "last_sign_in_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "you": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "id",
+                    "name",
+                    "email",
+                    "role",
+                    "permissions",
+                    "invited_at",
+                    "joined_at",
+                    "last_sign_in_at",
+                    "you"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "deleted"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "deleted": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "id",
+                    "deleted"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "invitation"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "admin",
+                        "developer",
+                        "viewer"
+                      ]
+                    },
+                    "invited_by": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "canceled"
+                      ]
+                    },
+                    "created_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "expires_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "id",
+                    "email",
+                    "role",
+                    "invited_by",
+                    "status",
+                    "created_at",
+                    "expires_at"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "workspace_settings"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{19}$",
+                      "description": "A 20-digit ID, as a string."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "updated_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "updated_at"
+                          ],
+                          "additionalProperties": true
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "time_zone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "website": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "product_type": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "ai_app",
+                                "media_generation",
+                                "developer_tool",
+                                "b2b_saas",
+                                "consumer_app",
+                                "marketplace",
+                                "game",
+                                "other"
+                              ]
+                            },
+                            "other": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": true
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "data_retention": {
+                      "type": "object",
+                      "properties": {
+                        "evidence_days": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "max_days": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "options": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        }
+                      },
+                      "required": [
+                        "evidence_days",
+                        "max_days",
+                        "options"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "id",
+                    "name",
+                    "icon",
+                    "time_zone",
+                    "website",
+                    "product_type",
+                    "data_retention"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "workspace_export_status"
+                    },
+                    "export": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{19}$"
+                            },
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "building",
+                                "complete",
+                                "expired",
+                                "failed",
+                                "deleted"
+                              ]
+                            },
+                            "requested_by_you": {
+                              "type": "boolean"
+                            },
+                            "requested_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "completed_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "expires_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "parts": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "bytes": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "can_delete": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "state",
+                            "requested_by_you",
+                            "requested_at",
+                            "completed_at",
+                            "expires_at",
+                            "parts",
+                            "bytes",
+                            "can_delete"
+                          ],
+                          "additionalProperties": true
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "next_allowed_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "export",
+                    "next_allowed_at"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "status_url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "id",
+                    "status",
+                    "status_url"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "billing_details"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "uses_account_email": {
+                      "type": "boolean"
+                    },
+                    "address": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "line1": {
+                              "type": "string"
+                            },
+                            "line2": {
+                              "type": "string"
+                            },
+                            "city": {
+                              "type": "string"
+                            },
+                            "state": {
+                              "type": "string"
+                            },
+                            "postal_code": {
+                              "type": "string"
+                            },
+                            "country": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "line1",
+                            "line2",
+                            "city",
+                            "state",
+                            "postal_code",
+                            "country"
+                          ],
+                          "additionalProperties": true
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "tax_id": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "value"
+                          ],
+                          "additionalProperties": true
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "name",
+                    "email",
+                    "uses_account_email",
+                    "address",
+                    "tax_id"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "auto_reload"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "usage_percent": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "enum": [
+                            75,
+                            80,
+                            90
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Reloads each time this percentage of the credits the workspace had after credits were last added is used."
+                    },
+                    "amount": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "currency": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "credits_per_reload": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Credits each reload adds."
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "enabled",
+                    "usage_percent",
+                    "amount",
+                    "currency",
+                    "credits_per_reload"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "workspace_currency"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "currency"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "billing_payment"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "credit_purchase",
+                        "auto_reload",
+                        "plan_change",
+                        "invoice_payment"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "succeeded",
+                        "pending",
+                        "requires_action",
+                        "failed",
+                        "canceled"
+                      ]
+                    },
+                    "payment_page_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "credits": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "bonus_credits": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Bonus credits included, if any."
+                    },
+                    "scheduled": {
+                      "type": "boolean"
+                    },
+                    "promotion": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "amount": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991,
+                              "description": "The discount, in the currency's smallest unit."
+                            },
+                            "full_amount": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991,
+                              "description": "The price before the discount."
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "amount",
+                            "full_amount"
+                          ],
+                          "additionalProperties": true
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The promo code used on a credit purchase, if any."
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "id",
+                    "kind",
+                    "status",
+                    "payment_page_url",
+                    "credits",
+                    "bonus_credits",
+                    "scheduled",
+                    "promotion"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "subscription_change"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "succeeded",
+                        "pending"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "status"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "subscription_change"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "succeeded",
+                        "pending"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "status"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "payment_method_change"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "succeeded",
+                        "pending",
+                        "failed",
+                        "canceled"
+                      ]
+                    },
+                    "overdue_invoices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "number": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "paid",
+                              "processing",
+                              "requires_action",
+                              "failed",
+                              "pending"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "number",
+                          "amount",
+                          "currency",
+                          "status"
+                        ],
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "status",
+                    "overdue_invoices"
+                  ],
+                  "additionalProperties": true
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "enterprise_plan_redemption"
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "redeemed"
+                    },
+                    "plan": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "status",
+                    "plan"
+                  ],
+                  "additionalProperties": true
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
+        }
+      },
+      "required": [
+        "object",
+        "id",
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -5864,121 +7276,190 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "workspace_settings"
+          "const": "approval_request"
         },
         "id": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{19}$",
-          "description": "A 20-digit ID, as a string."
-        },
-        "name": {
           "type": "string"
         },
-        "icon": {
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
           "anyOf": [
             {
               "type": "object",
               "properties": {
-                "updated_at": {
+                "object": {
+                  "type": "string",
+                  "const": "workspace_settings"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{19}$",
+                  "description": "A 20-digit ID, as a string."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "icon": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "updated_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "updated_at"
+                      ],
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "time_zone": {
                   "type": [
                     "string",
                     "null"
                   ]
-                }
-              },
-              "required": [
-                "updated_at"
-              ],
-              "additionalProperties": true
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "time_zone": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "website": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "product_type": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "type": "string",
-                  "enum": [
-                    "ai_app",
-                    "media_generation",
-                    "developer_tool",
-                    "b2b_saas",
-                    "consumer_app",
-                    "marketplace",
-                    "game",
-                    "other"
+                },
+                "website": {
+                  "type": [
+                    "string",
+                    "null"
                   ]
                 },
-                "other": {
-                  "type": "string"
+                "product_type": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "ai_app",
+                            "media_generation",
+                            "developer_tool",
+                            "b2b_saas",
+                            "consumer_app",
+                            "marketplace",
+                            "game",
+                            "other"
+                          ]
+                        },
+                        "other": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "data_retention": {
+                  "type": "object",
+                  "properties": {
+                    "evidence_days": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "max_days": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "required": [
+                    "evidence_days",
+                    "max_days",
+                    "options"
+                  ],
+                  "additionalProperties": true
                 }
               },
               "required": [
-                "type"
+                "object",
+                "id",
+                "name",
+                "icon",
+                "time_zone",
+                "website",
+                "product_type",
+                "data_retention"
               ],
               "additionalProperties": true
             },
             {
               "type": "null"
             }
-          ]
-        },
-        "data_retention": {
-          "type": "object",
-          "properties": {
-            "evidence_days": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            },
-            "max_days": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            },
-            "options": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              }
-            }
-          },
-          "required": [
-            "evidence_days",
-            "max_days",
-            "options"
           ],
-          "additionalProperties": true
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
         "id",
-        "name",
-        "icon",
-        "time_zone",
-        "website",
-        "product_type",
-        "data_retention"
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -8698,7 +10179,6 @@
                     "AFN",
                     "ALL",
                     "AMD",
-                    "ANG",
                     "AOA",
                     "ARS",
                     "AUD",
@@ -9073,7 +10553,6 @@
                     "AFN",
                     "ALL",
                     "AMD",
-                    "ANG",
                     "AOA",
                     "ARS",
                     "AUD",
@@ -12043,105 +13522,174 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "workspace_export_status"
+          "const": "approval_request"
         },
-        "export": {
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
           "anyOf": [
             {
               "type": "object",
               "properties": {
-                "id": {
+                "object": {
                   "type": "string",
-                  "pattern": "^[1-9][0-9]{19}$"
+                  "const": "workspace_export_status"
                 },
-                "state": {
-                  "type": "string",
-                  "enum": [
-                    "building",
-                    "complete",
-                    "expired",
-                    "failed",
-                    "deleted"
-                  ]
-                },
-                "requested_by_you": {
-                  "type": "boolean"
-                },
-                "requested_at": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "completed_at": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "expires_at": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "parts": {
+                "export": {
                   "anyOf": [
                     {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{19}$"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "building",
+                            "complete",
+                            "expired",
+                            "failed",
+                            "deleted"
+                          ]
+                        },
+                        "requested_by_you": {
+                          "type": "boolean"
+                        },
+                        "requested_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "completed_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "expires_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "parts": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "bytes": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "can_delete": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "state",
+                        "requested_by_you",
+                        "requested_at",
+                        "completed_at",
+                        "expires_at",
+                        "parts",
+                        "bytes",
+                        "can_delete"
+                      ],
+                      "additionalProperties": true
                     },
                     {
                       "type": "null"
                     }
                   ]
                 },
-                "bytes": {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    {
-                      "type": "null"
-                    }
+                "next_allowed_at": {
+                  "type": [
+                    "string",
+                    "null"
                   ]
-                },
-                "can_delete": {
-                  "type": "boolean"
                 }
               },
               "required": [
-                "id",
-                "state",
-                "requested_by_you",
-                "requested_at",
-                "completed_at",
-                "expires_at",
-                "parts",
-                "bytes",
-                "can_delete"
+                "object",
+                "export",
+                "next_allowed_at"
               ],
               "additionalProperties": true
             },
             {
               "type": "null"
             }
-          ]
-        },
-        "next_allowed_at": {
-          "type": [
-            "string",
-            "null"
-          ]
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
-        "export",
-        "next_allowed_at"
+        "id",
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -12688,7 +14236,6 @@
       "additionalProperties": false
     },
     "response": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
       "properties": {
         "object": {
@@ -12702,6 +14249,65 @@
         },
         "status_url": {
           "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "status_url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "object",
+                "id",
+                "status",
+                "status_url"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
@@ -13121,7 +14727,6 @@
             "AFN",
             "ALL",
             "AMD",
-            "ANG",
             "AOA",
             "ARS",
             "AUD",
@@ -17742,12 +19347,6 @@
             "name": {
               "type": "string"
             },
-            "description": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "credits": {
               "type": "integer",
               "minimum": -9007199254740991,
@@ -17886,7 +19485,6 @@
           },
           "required": [
             "name",
-            "description",
             "credits",
             "credit_cadence",
             "credit_expiry",
@@ -18560,87 +20158,156 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "billing_details"
+          "const": "approval_request"
         },
-        "name": {
+        "id": {
           "type": "string"
         },
-        "email": {
-          "type": "string"
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
         },
-        "uses_account_email": {
-          "type": "boolean"
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
         },
-        "address": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
           "anyOf": [
             {
               "type": "object",
               "properties": {
-                "line1": {
+                "object": {
+                  "type": "string",
+                  "const": "billing_details"
+                },
+                "name": {
                   "type": "string"
                 },
-                "line2": {
+                "email": {
                   "type": "string"
                 },
-                "city": {
-                  "type": "string"
+                "uses_account_email": {
+                  "type": "boolean"
                 },
-                "state": {
-                  "type": "string"
+                "address": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "line1": {
+                          "type": "string"
+                        },
+                        "line2": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "postal_code": {
+                          "type": "string"
+                        },
+                        "country": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "line1",
+                        "line2",
+                        "city",
+                        "state",
+                        "postal_code",
+                        "country"
+                      ],
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
-                "postal_code": {
-                  "type": "string"
-                },
-                "country": {
-                  "type": "string"
+                "tax_id": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "value"
+                      ],
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
-                "line1",
-                "line2",
-                "city",
-                "state",
-                "postal_code",
-                "country"
+                "object",
+                "name",
+                "email",
+                "uses_account_email",
+                "address",
+                "tax_id"
               ],
               "additionalProperties": true
             },
             {
               "type": "null"
             }
-          ]
-        },
-        "tax_id": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "type",
-                "value"
-              ],
-              "additionalProperties": true
-            },
-            {
-              "type": "null"
-            }
-          ]
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
-        "name",
-        "email",
-        "uses_account_email",
-        "address",
-        "tax_id"
+        "id",
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -18733,6 +20400,40 @@
         },
         "scheduled": {
           "type": "boolean"
+        },
+        "promotion": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The discount, in the currency's smallest unit."
+                },
+                "full_amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The price before the discount."
+                }
+              },
+              "required": [
+                "code",
+                "amount",
+                "full_amount"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The promo code used on a credit purchase, if any."
         }
       },
       "required": [
@@ -18743,7 +20444,8 @@
         "payment_page_url",
         "credits",
         "bonus_credits",
-        "scheduled"
+        "scheduled",
+        "promotion"
       ],
       "additionalProperties": true
     }
@@ -19113,71 +20815,140 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "auto_reload"
+          "const": "approval_request"
         },
-        "enabled": {
-          "type": "boolean"
+        "id": {
+          "type": "string"
         },
-        "usage_percent": {
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
           "anyOf": [
             {
-              "type": "integer",
-              "enum": [
-                75,
-                80,
-                90
-              ]
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "auto_reload"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "usage_percent": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "enum": [
+                        75,
+                        80,
+                        90
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Reloads each time this percentage of the credits the workspace had after credits were last added is used."
+                },
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "currency": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "credits_per_reload": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Credits each reload adds."
+                }
+              },
+              "required": [
+                "object",
+                "enabled",
+                "usage_percent",
+                "amount",
+                "currency",
+                "credits_per_reload"
+              ],
+              "additionalProperties": true
             },
             {
               "type": "null"
             }
           ],
-          "description": "Reloads each time this percentage of the credits the workspace had after credits were last added is used."
-        },
-        "amount": {
-          "anyOf": [
-            {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "currency": {
-          "anyOf": [
-            {
-              "type": "string",
-              "pattern": "^[A-Z]{3}$"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "credits_per_reload": {
-          "anyOf": [
-            {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Credits each reload adds."
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
-        "enabled",
-        "usage_percent",
-        "amount",
-        "currency",
-        "credits_per_reload"
+        "id",
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -19212,16 +20983,85 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "workspace_currency"
+          "const": "approval_request"
         },
-        "currency": {
+        "id": {
+          "type": "string"
+        },
+        "action": {
           "type": "string",
-          "pattern": "^[A-Z]{3}$"
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "workspace_currency"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              },
+              "required": [
+                "object",
+                "currency"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
-        "currency"
+        "id",
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -19249,6 +21089,12 @@
           "description": "The workspace's currency, such as GBP. Leave it out to use the workspace's currency, or USD before its first payment. Once the workspace has a currency, another one returns CURRENCY_MISMATCH.",
           "type": "string",
           "pattern": "^[A-Za-z]{3}$"
+        },
+        "promo_code": {
+          "description": "A promo code for credits. It lowers the price, and the credits stay the same.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
         }
       },
       "required": [
@@ -19322,6 +21168,40 @@
         },
         "scheduled": {
           "type": "boolean"
+        },
+        "promotion": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The discount, in the currency's smallest unit."
+                },
+                "full_amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The price before the discount."
+                }
+              },
+              "required": [
+                "code",
+                "amount",
+                "full_amount"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The promo code used on a credit purchase, if any."
         }
       },
       "required": [
@@ -19332,7 +21212,8 @@
         "payment_page_url",
         "credits",
         "bonus_credits",
-        "scheduled"
+        "scheduled",
+        "promotion"
       ],
       "additionalProperties": true
     }
@@ -19433,6 +21314,40 @@
         },
         "scheduled": {
           "type": "boolean"
+        },
+        "promotion": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The discount, in the currency's smallest unit."
+                },
+                "full_amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The price before the discount."
+                }
+              },
+              "required": [
+                "code",
+                "amount",
+                "full_amount"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The promo code used on a credit purchase, if any."
         }
       },
       "required": [
@@ -19443,7 +21358,8 @@
         "payment_page_url",
         "credits",
         "bonus_credits",
-        "scheduled"
+        "scheduled",
+        "promotion"
       ],
       "additionalProperties": true
     }
@@ -19544,6 +21460,40 @@
         },
         "scheduled": {
           "type": "boolean"
+        },
+        "promotion": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The discount, in the currency's smallest unit."
+                },
+                "full_amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The price before the discount."
+                }
+              },
+              "required": [
+                "code",
+                "amount",
+                "full_amount"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The promo code used on a credit purchase, if any."
         }
       },
       "required": [
@@ -19554,7 +21504,8 @@
         "payment_page_url",
         "credits",
         "bonus_credits",
-        "scheduled"
+        "scheduled",
+        "promotion"
       ],
       "additionalProperties": true
     }
@@ -19580,19 +21531,88 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "subscription_change"
+          "const": "approval_request"
+        },
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
         },
         "status": {
           "type": "string",
           "enum": [
-            "succeeded",
-            "pending"
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
           ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "subscription_change"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "succeeded",
+                    "pending"
+                  ]
+                }
+              },
+              "required": [
+                "object",
+                "status"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
-        "status"
+        "id",
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -19618,19 +21638,88 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "subscription_change"
+          "const": "approval_request"
+        },
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
         },
         "status": {
           "type": "string",
           "enum": [
-            "succeeded",
-            "pending"
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
           ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "subscription_change"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "succeeded",
+                    "pending"
+                  ]
+                }
+              },
+              "required": [
+                "object",
+                "status"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
-        "status"
+        "id",
+        "action",
+        "summary",
+        "status",
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -19728,6 +21817,40 @@
         },
         "scheduled": {
           "type": "boolean"
+        },
+        "promotion": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The discount, in the currency's smallest unit."
+                },
+                "full_amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The price before the discount."
+                }
+              },
+              "required": [
+                "code",
+                "amount",
+                "full_amount"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The promo code used on a credit purchase, if any."
         }
       },
       "required": [
@@ -19738,7 +21861,8 @@
         "payment_page_url",
         "credits",
         "bonus_credits",
-        "scheduled"
+        "scheduled",
+        "promotion"
       ],
       "additionalProperties": true
     }
@@ -19773,62 +21897,131 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "payment_method_change"
+          "const": "approval_request"
+        },
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
         },
         "status": {
           "type": "string",
           "enum": [
-            "succeeded",
-            "pending",
-            "failed",
-            "canceled"
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
           ]
         },
-        "overdue_invoices": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "number": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "payment_method_change"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "succeeded",
+                    "pending",
+                    "failed",
+                    "canceled"
+                  ]
+                },
+                "overdue_invoices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "paid",
+                          "processing",
+                          "requires_action",
+                          "failed",
+                          "pending"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "amount",
+                      "currency",
+                      "status"
+                    ],
+                    "additionalProperties": true
+                  }
+                }
               },
-              "amount": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "currency": {
-                "type": "string",
-                "pattern": "^[A-Z]{3}$"
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "paid",
-                  "processing",
-                  "requires_action",
-                  "failed",
-                  "pending"
-                ]
-              }
+              "required": [
+                "object",
+                "status",
+                "overdue_invoices"
+              ],
+              "additionalProperties": true
             },
-            "required": [
-              "number",
-              "amount",
-              "currency",
-              "status"
-            ],
-            "additionalProperties": true
-          }
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
+        "id",
+        "action",
+        "summary",
         "status",
-        "overdue_invoices"
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -19873,62 +22066,131 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "payment_method_change"
+          "const": "approval_request"
+        },
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
         },
         "status": {
           "type": "string",
           "enum": [
-            "succeeded",
-            "pending",
-            "failed",
-            "canceled"
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
           ]
         },
-        "overdue_invoices": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "number": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "payment_method_change"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "succeeded",
+                    "pending",
+                    "failed",
+                    "canceled"
+                  ]
+                },
+                "overdue_invoices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "paid",
+                          "processing",
+                          "requires_action",
+                          "failed",
+                          "pending"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "amount",
+                      "currency",
+                      "status"
+                    ],
+                    "additionalProperties": true
+                  }
+                }
               },
-              "amount": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "currency": {
-                "type": "string",
-                "pattern": "^[A-Z]{3}$"
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "paid",
-                  "processing",
-                  "requires_action",
-                  "failed",
-                  "pending"
-                ]
-              }
+              "required": [
+                "object",
+                "status",
+                "overdue_invoices"
+              ],
+              "additionalProperties": true
             },
-            "required": [
-              "number",
-              "amount",
-              "currency",
-              "status"
-            ],
-            "additionalProperties": true
-          }
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
+        "id",
+        "action",
+        "summary",
         "status",
-        "overdue_invoices"
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -19963,62 +22225,131 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "payment_method_change"
+          "const": "approval_request"
+        },
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
         },
         "status": {
           "type": "string",
           "enum": [
-            "succeeded",
-            "pending",
-            "failed",
-            "canceled"
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
+        },
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
+          "type": [
+            "string",
+            "null"
           ]
         },
-        "overdue_invoices": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "number": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "payment_method_change"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "succeeded",
+                    "pending",
+                    "failed",
+                    "canceled"
+                  ]
+                },
+                "overdue_invoices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "paid",
+                          "processing",
+                          "requires_action",
+                          "failed",
+                          "pending"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "amount",
+                      "currency",
+                      "status"
+                    ],
+                    "additionalProperties": true
+                  }
+                }
               },
-              "amount": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "currency": {
-                "type": "string",
-                "pattern": "^[A-Z]{3}$"
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "paid",
-                  "processing",
-                  "requires_action",
-                  "failed",
-                  "pending"
-                ]
-              }
+              "required": [
+                "object",
+                "status",
+                "overdue_invoices"
+              ],
+              "additionalProperties": true
             },
-            "required": [
-              "number",
-              "amount",
-              "currency",
-              "status"
-            ],
-            "additionalProperties": true
-          }
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
+        "id",
+        "action",
+        "summary",
         "status",
-        "overdue_invoices"
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
@@ -20053,23 +22384,92 @@
       "properties": {
         "object": {
           "type": "string",
-          "const": "enterprise_plan_redemption"
+          "const": "approval_request"
+        },
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "description": "The action that was asked for, such as members.remove."
+        },
+        "summary": {
+          "type": "string",
+          "description": "The request in a few words."
         },
         "status": {
           "type": "string",
-          "const": "redeemed"
+          "enum": [
+            "waiting",
+            "completed",
+            "declined",
+            "expired"
+          ],
+          "description": "waiting until a person approves or declines it, then completed or declined, or expired when nobody did."
         },
-        "plan": {
+        "approval_url": {
+          "description": "The page where a person approves it, while it's waiting.",
           "type": [
             "string",
             "null"
           ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "const": "enterprise_plan_redemption"
+                },
+                "status": {
+                  "type": "string",
+                  "const": "redeemed"
+                },
+                "plan": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "object",
+                "status",
+                "plan"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the action returned, once it's approved. A new secret is in the first read only."
         }
       },
       "required": [
         "object",
+        "id",
+        "action",
+        "summary",
         "status",
-        "plan"
+        "approval_url",
+        "expires_at",
+        "completed_at",
+        "result"
       ],
       "additionalProperties": true
     }
