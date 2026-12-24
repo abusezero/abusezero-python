@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Upload the approved files to PyPI
+        description: Upload the built files to PyPI
         type: boolean
         default: false
 permissions: {}
@@ -64,7 +64,7 @@ jobs:
         with:
           name: dist
           path: dist
-      - name: Check the approved files
+      - name: Verify the file digests
         shell: bash
         env:
           RELEASE_WHEEL_SHA256: ${{ vars.RELEASE_WHEEL_SHA256 }}
